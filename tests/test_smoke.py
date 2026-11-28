@@ -35,3 +35,15 @@ def test_prompts_listing(client):
     r = client.get("/api/prompts")
     assert r.status_code == 200
     assert "prompts" in r.json()
+
+
+def test_datajud_sem_chave_nao_chama_rede(monkeypatch):
+    import datajud
+
+    monkeypatch.setattr(datajud, "DATAJUD_APIKEY", "")
+
+    def falha(*a, **k):
+        raise AssertionError("nao deveria chamar a rede sem chave")
+
+    monkeypatch.setattr(datajud.requests, "post", falha)
+    assert datajud.buscar_datajud("STJ", "licitacao") == []

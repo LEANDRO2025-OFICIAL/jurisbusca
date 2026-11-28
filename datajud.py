@@ -4,7 +4,9 @@ A API DataJud (https://api-publica.datajud.cnj.jus.br/) fornece acesso a
 milhoes de acórdãos, processos e metadados de todos os tribunais brasileiros.
 
 Endpoint base: https://api-publica.datajud.cnj.jus.br/api_publica/{tribunal}/_search
-Chave publica: APIKey cnj-datajud (para uso publico)
+Chave: a API exige a chave publica divulgada pelo CNJ em
+https://datajud-wiki.cnj.jus.br/api-publica/acesso . Defina DATAJUD_APIKEY
+no ambiente no formato "APIKey <chave>". Sem ela, a busca devolve lista vazia.
 """
 
 import os
@@ -12,7 +14,7 @@ import requests
 import json
 
 DATAJUD_BASE = "https://api-publica.datajud.cnj.jus.br"
-DATAJUD_APIKEY = os.environ.get("DATAJUD_APIKEY", "APIKey cnj-datajud")
+DATAJUD_APIKEY = os.environ.get("DATAJUD_APIKEY", "")
 
 # NOTA: A API DataJud CNJ requer autenticacao. A chave publica 'cnj-datajud'
 # nao funciona em todos os endpoints. Se receber 401, forneca sua propria chave API.
@@ -83,6 +85,8 @@ def buscar_datajud(
     Returns:
         Lista de dicionarios com metadados dos processos.
     """
+    if not DATAJUD_APIKEY:
+        return []
     codigo = TRIBUNAL_CODIGOS.get(tribunal, tribunal.lower())
     url = f"{DATAJUD_BASE}/api_publica/{codigo}/_search"
 

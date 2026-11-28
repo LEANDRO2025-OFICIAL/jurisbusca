@@ -13,7 +13,8 @@ STJ_SEARCH_URL = "https://www.stj.jus.br/SCON/pesquisar.jsp"
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
-# Dados de exemplo (seed) para demonstrar o prototipo
+# Dados FICTICIOS de exemplo (seed) para demonstrar o prototipo.
+# Numeros de processo e textos sao ilustrativos, nao sao decisoes reais.
 SEED_ACORDAOS = [
     {
         "tribunal": "STJ",
