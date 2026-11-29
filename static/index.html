@@ -169,6 +169,12 @@ nav.tabs button.active { background: var(--accent); color: #fff; border-color: v
 
 <script>
 const API = '';
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');
+}
+function safeUrl(u) {
+  try { const p = new URL(u, location.href); return (p.protocol === 'http:' || p.protocol === 'https:') ? p.href : ''; } catch (e) { return ''; }
+}
 let history = JSON.parse(localStorage.getItem('jurisbusca_history') || '[]');
 let favorites = JSON.parse(localStorage.getItem('jurisbusca_favorites') || '[]');
 
@@ -225,16 +231,16 @@ async function doSearch() {
     let html = '';
     if (data.resultados && data.resultados.length > 0) {
       html = '<div class="card"><h3 style="color:var(--accent)">Resposta RAG</h3><div class="ia-result">' + 
-             (data.contexto || '').replace(/\n/g, '<br>') + '</div></div>';
+             esc(data.contexto || '').replace(/\n/g, '<br>') + '</div></div>';
       html += data.resultados.map(r => `
         <div class="card">
           <div class="card-header">
-            <span class="card-tribunal">${r.tribunal}</span>
-            <span class="card-area">${r.area || 'N/A'}</span>
-            <span class="card-numero">${r.numero || 'S/N'}</span>
-            <span class="card-data">${r.data_julgamento || ''}</span>
+            <span class="card-tribunal">${esc(r.tribunal)}</span>
+            <span class="card-area">${esc(r.area || 'N/A')}</span>
+            <span class="card-numero">${esc(r.numero || 'S/N')}</span>
+            <span class="card-data">${esc(r.data_julgamento || '')}</span>
           </div>
-          <div class="card-ementa">${(r.trecho || '').replace(/</g, '&lt;')}</div>
+          <div class="card-ementa">${esc(r.trecho || '')}</div>
           <div class="card-actions">
             <a href="#" onclick="showDetail(${r.id}); return false;">Ver acordao completo</a>
             <a href="#" onclick="addFavorite(${r.id}); return false;">Favoritar</a>
@@ -242,7 +248,7 @@ async function doSearch() {
         </div>
       `).join('');
     } else {
-      html = '<div class="empty">Nenhum resultado encontrado para "' + q + '".</div>';
+      html = '<div class="empty">Nenhum resultado encontrado para "' + esc(q) + '".</div>';
     }
     resultsDiv.innerHTML = html;
     return;
@@ -259,19 +265,19 @@ async function doSearch() {
   const items = data.results || data.resultados || [];
 
   if (items.length === 0) {
-    resultsDiv.innerHTML = '<div class="empty">Nenhum resultado encontrado para "' + q + '".</div>';
+    resultsDiv.innerHTML = '<div class="empty">Nenhum resultado encontrado para "' + esc(q) + '".</div>';
     return;
   }
 
   resultsDiv.innerHTML = items.map(r => `
     <div class="card">
       <div class="card-header">
-        <span class="card-tribunal">${r.tribunal}</span>
-        <span class="card-area">${r.area || 'N/A'}</span>
-        <span class="card-numero">${r.numero || 'S/N'}</span>
-        <span class="card-data">${r.data_julgamento || ''}</span>
+        <span class="card-tribunal">${esc(r.tribunal)}</span>
+        <span class="card-area">${esc(r.area || 'N/A')}</span>
+        <span class="card-numero">${esc(r.numero || 'S/N')}</span>
+        <span class="card-data">${esc(r.data_julgamento || '')}</span>
       </div>
-      <div class="card-ementa">${(r.snippet || r.trecho || r.ementa || '').replace(/</g, '&lt;')}</div>
+      <div class="card-ementa">${esc(r.snippet || r.trecho || r.ementa || '')}</div>
       <div class="card-actions">
         <a href="#" onclick="showDetail(${r.id}); return false;">Ver acordao completo</a>
         <a href="#" onclick="addFavorite(${r.id}); return false;">Favoritar</a>
@@ -285,16 +291,16 @@ async function showDetail(id) {
   const data = await res.json();
   const body = document.getElementById('modal-body');
   body.innerHTML = `
-    <h2>${data.tribunal} - ${data.numero || 'S/N'}</h2>
-    <div class="field"><label>Relator</label><p>${data.relator || 'N/A'}</p></div>
-    <div class="field"><label>Data do Julgamento</label><p>${data.data_julgamento || 'N/A'}</p></div>
-    <div class="field"><label>Area</label><p>${data.area || 'N/A'}</p></div>
-    <div class="field"><label>Tema</label><p>${data.tema || 'N/A'}</p></div>
-    <div class="field"><label>Ementa</label><p>${(data.ementa || 'N/A').replace(/</g, '&lt;')}</p></div>
-    <div class="field"><label>Relatorio</label><p>${(data.relatorio || 'N/A').replace(/</g, '&lt;')}</p></div>
-    <div class="field"><label>Voto</label><p>${(data.voto || 'N/A').replace(/</g, '&lt;')}</p></div>
-    <div class="field"><label>Dispositivo</label><p>${(data.dispositivo || 'N/A').replace(/</g, '&lt;')}</p></div>
-    ${data.url_origem ? '<div class="field"><label>Fonte</label><p><a href="' + data.url_origem + '" target="_blank">' + data.url_origem + '</a></p></div>' : ''}
+    <h2>${esc(data.tribunal)} - ${esc(data.numero || 'S/N')}</h2>
+    <div class="field"><label>Relator</label><p>${esc(data.relator || 'N/A')}</p></div>
+    <div class="field"><label>Data do Julgamento</label><p>${esc(data.data_julgamento || 'N/A')}</p></div>
+    <div class="field"><label>Area</label><p>${esc(data.area || 'N/A')}</p></div>
+    <div class="field"><label>Tema</label><p>${esc(data.tema || 'N/A')}</p></div>
+    <div class="field"><label>Ementa</label><p>${esc(data.ementa || 'N/A')}</p></div>
+    <div class="field"><label>Relatorio</label><p>${esc(data.relatorio || 'N/A')}</p></div>
+    <div class="field"><label>Voto</label><p>${esc(data.voto || 'N/A')}</p></div>
+    <div class="field"><label>Dispositivo</label><p>${esc(data.dispositivo || 'N/A')}</p></div>
+    ${data.url_origem ? (safeUrl(data.url_origem) ? '<div class="field"><label>Fonte</label><p><a href="' + esc(safeUrl(data.url_origem)) + '" target="_blank" rel="noopener noreferrer">' + esc(data.url_origem) + '</a></p></div>' : '') : ''}
   `;
   document.getElementById('modal').style.display = 'block';
 }
@@ -315,10 +321,10 @@ async function loadDashboard() {
     <div class="dash-card"><div class="number">${data.areas.length}</div><div class="label">Areas</div></div>
   `;
   document.getElementById('dash-tribunais').innerHTML = data.tribunais.map(t => 
-    `<span style="background:var(--accent);color:#fff;padding:4px 10px;border-radius:4px;margin:4px;display:inline-block;font-size:13px;">${t}</span>`
+    `<span style="background:var(--accent);color:#fff;padding:4px 10px;border-radius:4px;margin:4px;display:inline-block;font-size:13px;">${esc(t)}</span>`
   ).join('');
   document.getElementById('dash-areas').innerHTML = data.areas.map(a => 
-    `<span style="background:var(--light);color:var(--accent);padding:4px 10px;border-radius:4px;margin:4px;display:inline-block;font-size:13px;">${a}</span>`
+    `<span style="background:var(--light);color:var(--accent);padding:4px 10px;border-radius:4px;margin:4px;display:inline-block;font-size:13px;">${esc(a)}</span>`
   ).join('');
 }
 
@@ -329,13 +335,13 @@ async function loadIA() {
     fetch(API + '/api/metodos').then(r => r.json())
   ]);
   document.getElementById('prompts-list').innerHTML = prompts.prompts.map(p => 
-    `<div class="ia-section"><h3>${p.nome}</h3><p>${p.descricao}</p><button onclick="testPrompt('${p.id}')">Testar</button></div>`
+    `<div class="ia-section"><h3>${esc(p.nome)}</h3><p>${esc(p.descricao)}</p><button onclick="testPrompt('${esc(p.id)}')">Testar</button></div>`
   ).join('');
   document.getElementById('agentes-list').innerHTML = agentes.agentes.map(a => 
-    `<div class="ia-section"><h3>${a.nome}</h3><p>${a.descricao}</p></div>`
+    `<div class="ia-section"><h3>${esc(a.nome)}</h3><p>${esc(a.descricao)}</p></div>`
   ).join('');
   document.getElementById('metodos-list').innerHTML = metodos.metodos.map(m => 
-    `<div class="ia-section"><h3>${m.nome}</h3><p>${m.descricao}</p></div>`
+    `<div class="ia-section"><h3>${esc(m.nome)}</h3><p>${esc(m.descricao)}</p></div>`
   ).join('');
 }
 
@@ -374,19 +380,19 @@ async function uploadPdf() {
   const res = await fetch(API + '/api/parser/upload', { method: 'POST', body: formData });
   const data = await res.json();
   if (data.error) {
-    document.getElementById('parser-result').innerHTML = '<div class="empty">' + data.error + '</div>';
+    document.getElementById('parser-result').innerHTML = '<div class="empty">' + esc(data.error) + '</div>';
     return;
   }
   document.getElementById('parser-result').innerHTML = `
     <div class="card">
       <div class="card-header">
-        <span class="card-tribunal">${data.tribunal}</span>
-        <span class="card-numero">${data.numero_processo}</span>
+        <span class="card-tribunal">${esc(data.tribunal)}</span>
+        <span class="card-numero">${esc(data.numero_processo)}</span>
       </div>
-      <div class="field"><label>Relator</label><p>${data.relator}</p></div>
-      <div class="field"><label>Data</label><p>${data.data_julgamento}</p></div>
-      <div class="field"><label>Ementa</label><p>${(data.ementa || '').replace(/</g, '&lt;')}</p></div>
-      <div class="field"><label>Dispositivo</label><p>${(data.dispositivo || '').replace(/</g, '&lt;')}</p></div>
+      <div class="field"><label>Relator</label><p>${esc(data.relator)}</p></div>
+      <div class="field"><label>Data</label><p>${esc(data.data_julgamento)}</p></div>
+      <div class="field"><label>Ementa</label><p>${esc(data.ementa || '')}</p></div>
+      <div class="field"><label>Dispositivo</label><p>${esc(data.dispositivo || '')}</p></div>
     </div>
   `;
 }
@@ -400,9 +406,9 @@ function addToHistory(q) {
 
 function loadHistory() {
   const list = document.getElementById('history-list');
-  list.innerHTML = history.map(q => `<li onclick="document.getElementById('query').value='${q}'; showTab('busca'); doSearch();">${q}</li>`).join('') || '<li>Nenhuma busca realizada ainda.</li>';
+  list.innerHTML = history.map((q, i) => `<li data-i="${i}" onclick="document.getElementById('query').value=history[${i}]; showTab('busca'); doSearch();">${esc(q)}</li>`).join('') || '<li>Nenhuma busca realizada ainda.</li>';
   const favList = document.getElementById('fav-list');
-  favList.innerHTML = favorites.map(f => `<li onclick="showDetail(${f.id})">${f.tribunal} - ${f.numero}</li>`).join('') || '<li>Nenhum favorito salvo.</li>';
+  favList.innerHTML = favorites.map(f => `<li onclick="showDetail(${Number(f.id)})">${esc(f.tribunal)} - ${esc(f.numero)}</li>`).join('') || '<li>Nenhum favorito salvo.</li>';
 }
 
 function addFavorite(id) {
