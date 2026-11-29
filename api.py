@@ -51,12 +51,17 @@ from dados import get_tribunais, get_areas, total_tribunais, total_areas
 from datajud import buscar_datajud, listar_tribunais_datajud, TRIBUNAL_CODIGOS
 
 app = FastAPI(
-    title="JurisBusca - Busca de Jurisprudencia + IA",
-    description="Prototipo MVP de busca de jurisprudencia, acordaos, normas e servicos de IA juridica",
+    title="JurisBusca",
+    description="Busca de jurisprudência, leitura de acórdãos e roteiros de análise jurídica",
     version="0.2.0",
 )
 
 seguranca.instalar(app)
+app.mount(
+    "/static",
+    StaticFiles(directory=os.path.join(os.path.dirname(__file__), "static")),
+    name="static",
+)
 
 
 @app.exception_handler(Exception)
