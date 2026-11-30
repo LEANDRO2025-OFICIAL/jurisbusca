@@ -3,440 +3,612 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JurisBusca - Busca de Jurisprudencia com IA</title>
+<title>JurisBusca · Pesquisa de jurisprudência</title>
+<meta name="description" content="Pesquisa de jurisprudência dos tribunais brasileiros, leitura de acórdãos em PDF e roteiros de análise jurídica.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237a2433'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' font-weight='700' fill='white' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
 <style>
+@font-face { font-family: "Serifa"; src: url("/static/fontes/serifa-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("/static/fontes/plex-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("/static/fontes/plex-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("/static/fontes/plex-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
 :root {
-  --ink: #1A2233; --muted: #536072; --accent: #0B5E8A;
-  --light: #EEF3F7; --line: #C7D3DC; --warn: #8A3B12;
-  --success: #2E7D32; --bg: #F7F9FB;
+  --fundo: #f6f5f2;
+  --papel: #ffffff;
+  --tinta: #1d1b1a;
+  --suave: #5f5a55;
+  --fraco: #8c857e;
+  --linha: #e4e0d9;
+  --linha-forte: #cfc9bf;
+  --vinho: #7a2433;
+  --vinho-escuro: #611b28;
+  --vinho-suave: #f5e9eb;
+  --realce: #f7e6bf;
+  --aviso: #8a5a00;
+  --aviso-suave: #fbf3e2;
+  --serifa: "Serifa", Georgia, "Times New Roman", serif;
+  --sans: "Plex", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --raio: 8px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-  color: var(--ink); background: var(--bg); line-height: 1.55; font-size: 15px;
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: var(--sans); color: var(--tinta); background: var(--fundo); line-height: 1.55; font-size: 15px; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--vinho); }
+:focus-visible { outline: 2px solid var(--vinho); outline-offset: 2px; border-radius: 4px; }
+
+/* Topo */
+.topo { position: sticky; top: 0; z-index: 20; background: rgba(246,245,242,.9); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--linha); }
+.topo-int { max-width: 1120px; margin: 0 auto; padding: 0 24px; height: 60px; display: flex; align-items: center; gap: 40px; }
+.marca { font-family: var(--serifa); font-weight: 600; font-size: 22px; letter-spacing: -.01em; color: var(--tinta); text-decoration: none; white-space: nowrap; }
+nav.abas { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; height: 100%; }
+nav.abas::-webkit-scrollbar { display: none; }
+nav.abas button { background: none; border: 0; padding: 0 12px; height: 100%; font-size: 14px; font-weight: 500; color: var(--suave); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: color .15s, border-color .15s; }
+nav.abas button:hover { color: var(--tinta); }
+nav.abas button[aria-selected="true"] { color: var(--tinta); border-bottom-color: var(--vinho); }
+
+main { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; min-height: calc(100vh - 130px); }
+.painel { display: none; }
+.painel.ativo { display: block; animation: surgir .25s ease-out backwards; }
+h1 { font-family: var(--serifa); font-weight: 600; font-size: 34px; line-height: 1.15; letter-spacing: -.015em; }
+h2 { font-family: var(--serifa); font-weight: 600; font-size: 22px; line-height: 1.25; }
+h3 { font-size: 15px; font-weight: 600; }
+.sub { color: var(--suave); margin-top: 6px; max-width: 640px; }
+
+/* Busca */
+.cabeca { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+.base { font-size: 13px; color: var(--suave); }
+.base strong { color: var(--tinta); font-weight: 600; font-variant-numeric: tabular-nums; }
+.campo-busca { display: flex; background: var(--papel); border: 1px solid var(--linha-forte); border-radius: 10px; padding: 6px; box-shadow: 0 1px 2px rgba(29,27,26,.04); transition: border-color .15s, box-shadow .15s; }
+.campo-busca:focus-within { border-color: var(--vinho); box-shadow: 0 0 0 4px rgba(122,36,51,.08); }
+.campo-busca svg { flex: none; margin: 0 4px 0 12px; align-self: center; color: var(--fraco); }
+.campo-busca input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 10px 10px; font-size: 17px; }
+.campo-busca input::placeholder { color: var(--fraco); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 7px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: background .15s, border-color .15s, transform .15s, box-shadow .15s; white-space: nowrap; }
+.btn:active { transform: scale(.98); }
+.btn-pri { background: var(--vinho); color: #fff; }
+.btn-pri:hover { background: var(--vinho-escuro); box-shadow: 0 4px 12px rgba(122,36,51,.22); transform: translateY(-1px); }
+.btn-sec { background: var(--papel); border-color: var(--linha-forte); color: var(--tinta); }
+.btn-sec:hover { border-color: var(--tinta); }
+.btn-txt { background: none; border: 0; padding: 6px 0; color: var(--vinho); font-weight: 600; font-size: 13px; cursor: pointer; }
+.btn-txt:hover { text-decoration: underline; text-underline-offset: 3px; }
+.filtros { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+.filtros label { font-size: 13px; color: var(--suave); display: inline-flex; align-items: center; gap: 8px; }
+select { appearance: none; background: var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235f5a55' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center; border: 1px solid var(--linha-forte); border-radius: 6px; padding: 7px 30px 7px 10px; font-size: 13px; cursor: pointer; }
+select:hover { border-color: var(--suave); }
+.sugestoes { margin-top: 28px; font-size: 13px; color: var(--suave); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sugestoes button { background: var(--papel); border: 1px solid var(--linha); border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; color: var(--tinta); transition: border-color .15s; }
+.sugestoes button:hover { border-color: var(--vinho); color: var(--vinho); }
+
+.aviso { display: flex; gap: 10px; align-items: flex-start; background: var(--aviso-suave); border: 1px solid #ecd9b0; color: #5c3d00; border-radius: var(--raio); padding: 10px 14px; font-size: 13px; margin-top: 24px; }
+.aviso svg { flex: none; margin-top: 2px; color: var(--aviso); }
+
+.barra-res { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 32px 0 8px; padding-bottom: 12px; border-bottom: 1px solid var(--linha); }
+.barra-res p { font-size: 13px; color: var(--suave); }
+.barra-res .acoes { display: flex; gap: 8px; }
+.barra-res .btn { padding: 6px 12px; font-size: 13px; }
+
+.lista { list-style: none; }
+.item { padding: 20px 0; border-bottom: 1px solid var(--linha); animation: surgir .3s ease-out backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+.item-meta { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: 13px; color: var(--suave); }
+.trib { font-weight: 600; color: var(--vinho); letter-spacing: .01em; }
+.num { color: var(--tinta); font-weight: 600; }
+.sep::before { content: ""; display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: var(--linha-forte); vertical-align: middle; }
+.ementa { margin-top: 8px; font-size: 15px; line-height: 1.6; max-width: 860px; }
+.ementa mark, .detalhe mark { background: var(--realce); color: inherit; padding: 0 2px; border-radius: 2px; }
+.item-acoes { margin-top: 8px; display: flex; gap: 18px; }
+.vazio { padding: 56px 0; text-align: center; color: var(--suave); }
+.vazio h3 { color: var(--tinta); font-size: 16px; margin-bottom: 4px; }
+.carregando { padding: 20px 0; }
+.esq { height: 14px; border-radius: 4px; background: linear-gradient(90deg, #ece9e3 25%, #f4f2ee 50%, #ece9e3 75%); background-size: 200% 100%; animation: brilho 1.2s infinite linear; margin: 10px 0; }
+.resposta { background: var(--papel); border: 1px solid var(--linha); border-left: 3px solid var(--vinho); border-radius: var(--raio); padding: 16px 20px; margin-top: 16px; font-size: 14px; white-space: pre-wrap; }
+
+/* Panorama */
+.numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 28px; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+.numeros div { padding: 24px 24px 24px 0; }
+.numeros div + div { padding-left: 24px; border-left: 1px solid var(--linha); }
+.numeros dt { font-size: 13px; color: var(--suave); }
+.numeros dd { font-family: var(--serifa); font-size: 40px; font-weight: 600; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.grupo { margin-top: 36px; }
+.grupo h3 { margin-bottom: 12px; }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 8px; }
+.etiquetas button { background: var(--papel); border: 1px solid var(--linha); border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; transition: border-color .15s, color .15s; }
+.etiquetas button:hover { border-color: var(--vinho); color: var(--vinho); }
+
+/* Roteiros */
+.duas { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; margin-top: 28px; }
+.roteiros { list-style: none; border-top: 1px solid var(--linha); }
+.roteiros button { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--linha); padding: 12px 12px 12px 14px; cursor: pointer; border-left: 2px solid transparent; transition: background .15s, border-color .15s; }
+.roteiros button:hover { background: var(--papel); }
+.roteiros button[aria-pressed="true"] { border-left-color: var(--vinho); background: var(--papel); }
+.roteiros strong { display: block; font-size: 14px; font-weight: 600; }
+.roteiros span { display: block; font-size: 13px; color: var(--suave); margin-top: 2px; }
+.cartao { background: var(--papel); border: 1px solid var(--linha); border-radius: 10px; padding: 24px; }
+.cartao label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+textarea { width: 100%; min-height: 160px; resize: vertical; border: 1px solid var(--linha-forte); border-radius: 7px; padding: 12px; font-size: 14px; line-height: 1.55; background: #fff; }
+textarea:focus { outline: 0; border-color: var(--vinho); box-shadow: 0 0 0 4px rgba(122,36,51,.08); }
+.saida { margin-top: 20px; }
+.saida pre { background: #faf9f7; border: 1px solid var(--linha); border-radius: 7px; padding: 14px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; max-height: 360px; overflow: auto; font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+.saida-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.nota { font-size: 13px; color: var(--suave); margin-top: 10px; }
+
+/* PDF */
+.soltar { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; border: 1.5px dashed var(--linha-forte); border-radius: 12px; padding: 44px 24px; background: var(--papel); cursor: pointer; transition: border-color .15s, background .15s; margin-top: 28px; }
+.soltar:hover, .soltar.sobre { border-color: var(--vinho); background: var(--vinho-suave); }
+.soltar svg { color: var(--vinho); }
+.soltar input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.soltar strong { font-size: 15px; }
+.soltar span { font-size: 13px; color: var(--suave); }
+.campos { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 0; margin-top: 20px; border-top: 1px solid var(--linha); }
+.campos dt, .campos dd { padding: 12px 0; border-bottom: 1px solid var(--linha); font-size: 14px; }
+.campos dt { color: var(--suave); padding-right: 16px; }
+
+/* Histórico */
+.colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin-top: 28px; }
+.simples { list-style: none; border-top: 1px solid var(--linha); }
+.simples li { border-bottom: 1px solid var(--linha); }
+.simples button { width: 100%; text-align: left; background: none; border: 0; padding: 11px 0; cursor: pointer; font-size: 14px; display: flex; justify-content: space-between; gap: 12px; }
+.simples button:hover { color: var(--vinho); }
+.simples .vazio-li { padding: 11px 0; font-size: 14px; color: var(--suave); }
+
+/* Detalhe */
+.veu { position: fixed; inset: 0; background: rgba(29,27,26,.32); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.veu.aberto { opacity: 1; pointer-events: auto; }
+.detalhe { position: fixed; top: 0; right: 0; bottom: 0; width: min(720px, 100%); background: var(--papel); z-index: 50; transform: translateX(100%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; display: flex; flex-direction: column; box-shadow: -12px 0 40px rgba(29,27,26,.12); }
+.detalhe.aberto { transform: none; visibility: visible; transition: transform .25s ease; }
+.detalhe-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 24px 28px 18px; border-bottom: 1px solid var(--linha); }
+.detalhe-corpo { overflow-y: auto; padding: 8px 28px 40px; }
+.detalhe section { padding: 18px 0; border-bottom: 1px solid var(--linha); }
+.detalhe section h3 { font-size: 13px; color: var(--suave); font-weight: 500; margin-bottom: 6px; }
+.detalhe section p { font-size: 15px; line-height: 1.65; }
+.fechar { background: none; border: 1px solid var(--linha); border-radius: 7px; width: 34px; height: 34px; flex: none; cursor: pointer; display: grid; place-items: center; color: var(--suave); }
+.fechar:hover { border-color: var(--tinta); color: var(--tinta); }
+
+/* Aviso flutuante */
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px); background: var(--tinta); color: #fff; font-size: 14px; padding: 10px 16px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60; }
+.toast.ver { opacity: 1; transform: translate(-50%, 0); }
+
+footer { max-width: 1120px; margin: 0 auto; padding: 24px; border-top: 1px solid var(--linha); font-size: 13px; color: var(--fraco); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@keyframes surgir { from { opacity: 0; transform: translateY(6px); } }
+@keyframes brilho { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-.container { max-width: 1100px; margin: 0 auto; padding: 24px 20px 48px; }
-header { background: linear-gradient(135deg, #0B5E8A 0%, #1A2233 100%); color: #fff; padding: 32px 24px; border-radius: 8px; margin-bottom: 24px; }
-header h1 { font-size: 28px; margin-bottom: 4px; }
-header p { opacity: .9; font-size: 14px; }
-nav.tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-nav.tabs button { padding: 10px 18px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); }
-nav.tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-.tab-content { display: none; }
-.tab-content.active { display: block; }
-.search-box { display: flex; gap: 8px; margin-bottom: 16px; }
-.search-box input { flex: 1; padding: 12px 16px; font-size: 16px; border: 2px solid var(--line); border-radius: 6px; outline: none; }
-.search-box input:focus { border-color: var(--accent); }
-.search-box button { padding: 12px 24px; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: 600; }
-.search-box button:hover { background: #094a6e; }
-.filters { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-.filters select { padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 14px; }
-.stats { background: var(--light); padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-.stats .export-btn { padding: 6px 12px; background: var(--success); color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
-.results { display: flex; flex-direction: column; gap: 16px; }
-.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
-.card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
-.card-tribunal { background: var(--accent); color: #fff; padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; }
-.card-area { background: var(--light); color: var(--accent); padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; }
-.card-numero { font-weight: 700; font-size: 14px; color: var(--ink); }
-.card-data { font-size: 12px; color: var(--muted); }
-.card-ementa { margin: 8px 0; font-size: 14px; line-height: 1.5; }
-.card-ementa mark { background: #FFF3CD; padding: 0 2px; border-radius: 2px; }
-.card-actions { margin-top: 10px; }
-.card-actions a { color: var(--accent); font-size: 13px; font-weight: 600; margin-right: 12px; cursor: pointer; }
-.card-actions a:hover { text-decoration: underline; }
-.empty { text-align: center; padding: 40px; color: var(--muted); }
-.loading { text-align: center; padding: 20px; color: var(--muted); }
-.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,.5); z-index: 100; }
-.modal-content { background: #fff; max-width: 800px; margin: 40px auto; padding: 24px; border-radius: 8px; max-height: 80vh; overflow-y: auto; }
-.modal-close { float: right; cursor: pointer; font-size: 24px; color: var(--muted); }
-.modal h2 { color: var(--accent); margin-bottom: 12px; }
-.modal .field { margin-bottom: 12px; }
-.modal .field label { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; }
-.modal .field p { margin-top: 4px; font-size: 14px; }
-.dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.dash-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 20px; text-align: center; }
-.dash-card .number { font-size: 32px; font-weight: 700; color: var(--accent); }
-.dash-card .label { font-size: 13px; color: var(--muted); margin-top: 4px; }
-.history { background: var(--light); padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; }
-.history h4 { margin-bottom: 8px; color: var(--ink); }
-.history ul { list-style: none; padding: 0; }
-.history li { padding: 4px 0; font-size: 13px; color: var(--muted); cursor: pointer; }
-.history li:hover { color: var(--accent); }
-.ia-section { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
-.ia-section h3 { color: var(--accent); margin-bottom: 8px; }
-.ia-section p { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
-.ia-section button { padding: 8px 16px; background: var(--accent); color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; margin-right: 8px; margin-bottom: 8px; }
-.ia-section button:hover { background: #094a6e; }
-.ia-result { background: var(--light); padding: 12px; border-radius: 6px; margin-top: 12px; font-size: 13px; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
-.upload-box { border: 2px dashed var(--line); border-radius: 8px; padding: 24px; text-align: center; margin-bottom: 16px; }
-.upload-box input { margin-top: 8px; }
-@media (max-width: 600px) { .search-box { flex-direction: column; } .filters { flex-direction: column; } }
+@media (max-width: 760px) {
+  .topo-int { gap: 16px; padding: 0 16px; }
+  main { padding: 28px 16px 64px; }
+  h1 { font-size: 27px; }
+  .campo-busca { flex-wrap: wrap; }
+  .campo-busca svg { display: none; }
+  .campo-busca .btn { width: 100%; min-height: 44px; }
+  .duas, .colunas { grid-template-columns: 1fr; }
+  .numeros { grid-template-columns: 1fr; }
+  .numeros div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--linha); }
+  .campos { grid-template-columns: 1fr; }
+  .campos dt { padding-bottom: 0; border-bottom: 0; }
+  .detalhe-topo, .detalhe-corpo { padding-left: 20px; padding-right: 20px; }
+}
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <h1>JurisBusca</h1>
-    <p>Busca de Jurisprudencia com IA - Prototipo MVP completo</p>
-  </header>
-
-  <nav class="tabs">
-    <button class="active" onclick="showTab('busca')">Busca</button>
-    <button onclick="showTab('dashboard')">Dashboard</button>
-    <button onclick="showTab('ia')">IA e Prompts</button>
-    <button onclick="showTab('parser')">Parser de PDF</button>
-    <button onclick="showTab('historico')">Historico</button>
-  </nav>
-
-  <!-- TAB: Busca -->
-  <div id="busca" class="tab-content active">
-    <div class="search-box">
-      <input type="text" id="query" placeholder="Buscar jurisprudencia (ex: dano moral, ICMS, rescisao indireta)..." onkeydown="if(event.key==='Enter') doSearch()">
-      <button onclick="doSearch()">Buscar</button>
-    </div>
-    <div class="filters">
-      <select id="tribunal">
-        <option value="">Todos os tribunais</option>
-      </select>
-      <select id="area">
-        <option value="">Todas as areas</option>
-      </select>
-      <select id="modo">
-        <option value="fulltext">Busca Full-Text</option>
-        <option value="semantico">Busca Semantica (IA)</option>
-        <option value="rag">RAG (IA com resposta)</option>
-      </select>
-    </div>
-    <div class="stats" id="stats">Carregando estatisticas...</div>
-    <div class="results" id="results">
-      <div class="empty">Digite um termo de busca acima para encontrar jurisprudencia.</div>
-    </div>
+<header class="topo">
+  <div class="topo-int">
+    <a class="marca" href="/">JurisBusca</a>
+    <nav class="abas" role="tablist" aria-label="Seções">
+      <button role="tab" aria-selected="true" data-aba="busca">Pesquisa</button>
+      <button role="tab" aria-selected="false" data-aba="panorama">Panorama</button>
+      <button role="tab" aria-selected="false" data-aba="roteiros">Roteiros de análise</button>
+      <button role="tab" aria-selected="false" data-aba="pdf">Leitura de PDF</button>
+      <button role="tab" aria-selected="false" data-aba="historico">Histórico</button>
+    </nav>
   </div>
+</header>
 
-  <!-- TAB: Dashboard -->
-  <div id="dashboard" class="tab-content">
-    <div class="dashboard" id="dash-cards"></div>
-    <h3 style="margin-bottom:12px;">Distribuicao por Tribunal</h3>
-    <div id="dash-tribunais" style="margin-bottom:20px;"></div>
-    <h3 style="margin-bottom:12px;">Distribuicao por Area</h3>
-    <div id="dash-areas"></div>
-  </div>
-
-  <!-- TAB: IA e Prompts -->
-  <div id="ia" class="tab-content">
-    <h3 style="margin-bottom:16px;">Prompts de IA Juridica</h3>
-    <div id="prompts-list"></div>
-    <h3 style="margin:20px 0 16px;">Agentes MCP do Curso</h3>
-    <div id="agentes-list"></div>
-    <h3 style="margin:20px 0 16px;">Metodos do Curso</h3>
-    <div id="metodos-list"></div>
-  </div>
-
-  <!-- TAB: Parser de PDF -->
-  <div id="parser" class="tab-content">
-    <div class="upload-box">
-      <h3>Parser de Acordao (PDF)</h3>
-      <p style="color:var(--muted);font-size:13px;margin-bottom:12px;">Envie um PDF de acordao para extrair campos estruturados automaticamente.</p>
-      <input type="file" id="pdf-file" accept=".pdf">
-      <button onclick="uploadPdf()" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:4px;cursor:pointer;margin-top:8px;">Processar PDF</button>
+<main>
+  <!-- Pesquisa -->
+  <section id="busca" class="painel ativo" role="tabpanel">
+    <div class="cabeca">
+      <div>
+        <h1>Pesquisar jurisprudência</h1>
+        <p class="sub">Ementas, relatórios e votos dos tribunais superiores e estaduais, com o termo pesquisado em destaque.</p>
+      </div>
+      <p class="base" id="base">Carregando a base…</p>
     </div>
+
+    <form class="campo-busca" id="form-busca" role="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="query" enterkeyhint="search" aria-label="Termo de pesquisa" placeholder="Tema, tese ou palavra da ementa" autocomplete="off">
+      <button class="btn btn-pri" type="submit">Pesquisar</button>
+    </form>
+    <div class="filtros">
+      <label>Tribunal <select id="tribunal"><option value="">Todos</option></select></label>
+      <label>Área <select id="area"><option value="">Todas</option></select></label>
+      <label>Modo
+        <select id="modo">
+          <option value="fulltext">Palavras da ementa</option>
+          <option value="semantico">Por significado</option>
+          <option value="rag">Resumo com fontes</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="resultados">
+      <div class="sugestoes" id="sugestoes">
+        <span>Experimente:</span>
+        <button type="button">dano moral</button>
+        <button type="button">rescisão indireta</button>
+        <button type="button">plano de saúde</button>
+        <button type="button">licitação</button>
+        <button type="button">prisão preventiva</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panorama -->
+  <section id="panorama" class="painel" role="tabpanel">
+    <h1>Panorama da base</h1>
+    <p class="sub">O que está indexado agora. Clique num tribunal ou numa área para filtrar a pesquisa.</p>
+    <dl class="numeros" id="numeros"></dl>
+    <div class="grupo"><h3>Tribunais</h3><div class="etiquetas" id="pan-tribunais"></div></div>
+    <div class="grupo"><h3>Áreas do direito</h3><div class="etiquetas" id="pan-areas"></div></div>
+  </section>
+
+  <!-- Roteiros -->
+  <section id="roteiros" class="painel" role="tabpanel">
+    <h1>Roteiros de análise</h1>
+    <p class="sub">Escolha um roteiro, cole o texto e copie o pedido pronto para o assistente de IA que você usa. O texto não é enviado a nenhum serviço externo.</p>
+    <div class="duas">
+      <ul class="roteiros" id="lista-roteiros"></ul>
+      <div class="cartao">
+        <h2 id="rot-titulo">Selecione um roteiro</h2>
+        <p class="sub" id="rot-desc"></p>
+        <form id="form-roteiro" style="margin-top:18px">
+          <label for="rot-texto" id="rot-rotulo">Texto</label>
+          <textarea id="rot-texto" placeholder="Cole aqui o acórdão, a peça ou a tese."></textarea>
+          <div style="margin-top:12px"><button class="btn btn-pri" type="submit">Montar pedido</button></div>
+        </form>
+        <div class="saida" id="rot-saida" hidden>
+          <div class="saida-topo"><h3>Pedido pronto</h3><button class="btn btn-sec" id="copiar" type="button">Copiar</button></div>
+          <pre id="rot-prompt"></pre>
+          <p class="nota">Confira sempre as citações devolvidas pela IA no site oficial do tribunal antes de usá-las numa peça.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PDF -->
+  <section id="pdf" class="painel" role="tabpanel">
+    <h1>Leitura de acórdão em PDF</h1>
+    <p class="sub">Envie o PDF de um acórdão e o JurisBusca separa tribunal, número do processo, relator, data, ementa e dispositivo.</p>
+    <label class="soltar" id="soltar">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>
+      <strong>Arraste o PDF aqui ou clique para escolher</strong>
+      <span id="soltar-info">Um arquivo por vez, até 10 MB.</span>
+      <input type="file" id="pdf-file" accept=".pdf,application/pdf">
+    </label>
     <div id="parser-result"></div>
-  </div>
+  </section>
 
-  <!-- TAB: Historico -->
-  <div id="historico" class="tab-content">
-    <div class="history">
-      <h4>Historico de Buscas</h4>
-      <ul id="history-list"></ul>
-      <button onclick="clearHistory()" style="padding:6px 12px;background:#e0e0e0;border:none;border-radius:4px;cursor:pointer;margin-top:8px;font-size:12px;">Limpar historico</button>
+  <!-- Histórico -->
+  <section id="historico" class="painel" role="tabpanel">
+    <h1>Histórico</h1>
+    <p class="sub">Fica só neste navegador.</p>
+    <div class="colunas">
+      <div>
+        <div class="saida-topo"><h3>Pesquisas recentes</h3><button class="btn-txt" id="limpar" type="button">Limpar</button></div>
+        <ul class="simples" id="history-list"></ul>
+      </div>
+      <div>
+        <div class="saida-topo"><h3>Acórdãos salvos</h3></div>
+        <ul class="simples" id="fav-list"></ul>
+      </div>
     </div>
-    <div class="history">
-      <h4>Favoritos</h4>
-      <ul id="fav-list"></ul>
-    </div>
-  </div>
-</div>
+  </section>
+</main>
 
-<!-- Modal de detalhe -->
-<div class="modal" id="modal">
-  <div class="modal-content">
-    <span class="modal-close" onclick="closeModal()">&times;</span>
-    <div id="modal-body"></div>
+<footer>
+  <span>JurisBusca, da LS AGI Brasil.</span>
+  <span>Confira sempre a íntegra no site oficial do tribunal.</span>
+</footer>
+
+<div class="veu" id="veu"></div>
+<aside class="detalhe" id="detalhe" role="dialog" aria-modal="true" aria-labelledby="det-titulo" aria-hidden="true">
+  <div class="detalhe-topo">
+    <div>
+      <p class="item-meta" id="det-meta"></p>
+      <h2 id="det-titulo" style="margin-top:4px"></h2>
+    </div>
+    <button class="fechar" id="fechar" type="button" aria-label="Fechar">
+      <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12"/></svg>
+    </button>
   </div>
-</div>
+  <div class="detalhe-corpo" id="det-corpo"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const API = '';
+const $ = id => document.getElementById(id);
 function esc(v) {
   return String(v == null ? '' : v).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');
+}
+// Escapa tudo e devolve só as marcações <mark> geradas pela busca.
+function escMark(v) {
+  return esc(v).replace(/&#60;(\/?)mark&#62;/g, '<$1mark>');
 }
 function safeUrl(u) {
   try { const p = new URL(u, location.href); return (p.protocol === 'http:' || p.protocol === 'https:') ? p.href : ''; } catch (e) { return ''; }
 }
-let history = JSON.parse(localStorage.getItem('jurisbusca_history') || '[]');
-let favorites = JSON.parse(localStorage.getItem('jurisbusca_favorites') || '[]');
-
-function showTab(tab) {
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
-  document.getElementById(tab).classList.add('active');
-  event.target.classList.add('active');
-  if (tab === 'dashboard') loadDashboard();
-  if (tab === 'ia') loadIA();
-  if (tab === 'historico') loadHistory();
+function ler(chave) { try { return JSON.parse(localStorage.getItem(chave) || '[]'); } catch (e) { return []; } }
+function gravar(chave, v) { try { localStorage.setItem(chave, JSON.stringify(v)); } catch (e) {} }
+function dataBR(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || '');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : (d || '');
+}
+let toastT;
+function avisar(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('ver');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('ver'), 2600);
+}
+async function obter(url, opts) {
+  const res = await fetch(API + url, opts);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
 }
 
-async function loadStats() {
-  const res = await fetch(API + '/api/stats');
-  const data = await res.json();
-  document.getElementById('stats').innerHTML = 
-    `Total: ${data.total_acordaos} acordaos | Tribunais: ${data.tribunais.join(', ')} | Areas: ${data.areas.join(', ')} ` +
-    `<button class="export-btn" onclick="exportResults('csv')">Exportar CSV</button> ` +
-    `<button class="export-btn" onclick="exportResults('json')">Exportar JSON</button>`;
+let historico = ler('jurisbusca_history');
+let favoritos = ler('jurisbusca_favorites');
+let ultimos = [];
 
-  const selT = document.getElementById('tribunal');
-  data.tribunais.forEach(t => {
-    const opt = document.createElement('option');
-    opt.value = t; opt.textContent = t;
-    selT.appendChild(opt);
-  });
-  const selA = document.getElementById('area');
-  data.areas.forEach(a => {
-    const opt = document.createElement('option');
-    opt.value = a; opt.textContent = a;
-    selA.appendChild(opt);
-  });
+/* Abas */
+function abrirAba(nome) {
+  document.querySelectorAll('.painel').forEach(p => p.classList.toggle('ativo', p.id === nome));
+  document.querySelectorAll('nav.abas button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.aba === nome)));
+  if (nome === 'panorama') carregarPanorama();
+  if (nome === 'roteiros') carregarRoteiros();
+  if (nome === 'historico') carregarHistorico();
+  window.scrollTo({ top: 0 });
 }
+document.querySelectorAll('nav.abas button').forEach(b => b.addEventListener('click', () => abrirAba(b.dataset.aba)));
 
-async function doSearch() {
-  const q = document.getElementById('query').value.trim();
-  if (!q) return;
-  const tribunal = document.getElementById('tribunal').value;
-  const area = document.getElementById('area').value;
-  const modo = document.getElementById('modo').value;
-  const resultsDiv = document.getElementById('results');
-  resultsDiv.innerHTML = '<div class="loading">Buscando...</div>';
-
-  // Salva no histórico
-  addToHistory(q);
-
-  if (modo === 'rag') {
-    let url = `${API}/api/rag?q=${encodeURIComponent(q)}&limite=5`;
-    if (tribunal) url += `&tribunal=${encodeURIComponent(tribunal)}`;
-    if (area) url += `&area=${encodeURIComponent(area)}`;
-    const res = await fetch(url);
-    const data = await res.json();
-    let html = '';
-    if (data.resultados && data.resultados.length > 0) {
-      html = '<div class="card"><h3 style="color:var(--accent)">Resposta RAG</h3><div class="ia-result">' + 
-             esc(data.contexto || '').replace(/\n/g, '<br>') + '</div></div>';
-      html += data.resultados.map(r => `
-        <div class="card">
-          <div class="card-header">
-            <span class="card-tribunal">${esc(r.tribunal)}</span>
-            <span class="card-area">${esc(r.area || 'N/A')}</span>
-            <span class="card-numero">${esc(r.numero || 'S/N')}</span>
-            <span class="card-data">${esc(r.data_julgamento || '')}</span>
-          </div>
-          <div class="card-ementa">${esc(r.trecho || '')}</div>
-          <div class="card-actions">
-            <a href="#" onclick="showDetail(${r.id}); return false;">Ver acordao completo</a>
-            <a href="#" onclick="addFavorite(${r.id}); return false;">Favoritar</a>
-          </div>
-        </div>
-      `).join('');
-    } else {
-      html = '<div class="empty">Nenhum resultado encontrado para "' + esc(q) + '".</div>';
+/* Base */
+let stats = null;
+async function carregarBase() {
+  try {
+    stats = await obter('/api/stats');
+    $('base').innerHTML = `<strong>${esc(stats.total_acordaos)}</strong> acórdãos de <strong>${esc(stats.tribunais.length)}</strong> tribunais`;
+    for (const [sel, lista] of [['tribunal', stats.tribunais], ['area', stats.areas]]) {
+      lista.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; $(sel).appendChild(o); });
     }
-    resultsDiv.innerHTML = html;
-    return;
+  } catch (e) {
+    $('base').textContent = 'Base indisponível no momento.';
   }
+}
 
-  let url = modo === 'semantico' 
-    ? `${API}/api/search-semantico?q=${encodeURIComponent(q)}&limite=20`
-    : `${API}/api/search?q=${encodeURIComponent(q)}&limit=30`;
-  if (tribunal) url += `&tribunal=${encodeURIComponent(tribunal)}`;
-  if (area) url += `&area=${encodeURIComponent(area)}`;
-
-  const res = await fetch(url);
-  const data = await res.json();
-  const items = data.results || data.resultados || [];
-
-  if (items.length === 0) {
-    resultsDiv.innerHTML = '<div class="empty">Nenhum resultado encontrado para "' + esc(q) + '".</div>';
-    return;
+/* Pesquisa */
+function esqueleto() {
+  return '<div class="carregando" aria-label="Carregando">' + [80, 95, 60, 88, 70].map(w => `<div class="esq" style="width:${w}%"></div>`).join('') + '</div>';
+}
+function avisoDemo(itens) {
+  if (!itens.some(r => /^Exemplo\b/.test(r.numero || ''))) return '';
+  return `<div class="aviso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+    <span>Esta instalação usa a base de demonstração, com acórdãos fictícios. Número, relator e ementa não correspondem a julgados reais. Para dados oficiais, ative a integração com o DataJud do CNJ.</span></div>`;
+}
+function linha(r, i) {
+  return `<li class="item" style="--i:${i}">
+    <p class="item-meta"><span class="trib">${esc(r.tribunal)}</span><span class="num">${esc(r.numero || 'Sem número')}</span>
+      ${r.area ? `<span class="sep"></span><span>${esc(r.area)}</span>` : ''}
+      ${r.data_julgamento ? `<span class="sep"></span><span>Julgado em ${esc(dataBR(r.data_julgamento))}</span>` : ''}</p>
+    <p class="ementa">${escMark(r.snippet || r.trecho || r.ementa || '')}</p>
+    <div class="item-acoes">
+      <button class="btn-txt" type="button" data-abrir="${Number(r.id)}">Ler acórdão</button>
+      <button class="btn-txt" type="button" data-salvar="${Number(r.id)}">Salvar</button>
+    </div></li>`;
+}
+async function pesquisar(e) {
+  if (e) e.preventDefault();
+  const q = $('query').value.trim();
+  if (!q) { $('query').focus(); return; }
+  const tribunal = $('tribunal').value, area = $('area').value, modo = $('modo').value;
+  const alvo = $('resultados');
+  alvo.innerHTML = esqueleto();
+  guardarHistorico(q);
+  let filtro = '';
+  if (tribunal) filtro += `&tribunal=${encodeURIComponent(tribunal)}`;
+  if (area) filtro += `&area=${encodeURIComponent(area)}`;
+  try {
+    let itens, extra = '';
+    if (modo === 'rag') {
+      const d = await obter(`/api/rag?q=${encodeURIComponent(q)}&limite=5${filtro}`);
+      itens = d.resultados || [];
+      if (itens.length && d.contexto) extra = `<div class="resposta">${esc(d.contexto)}</div>`;
+    } else {
+      const url = modo === 'semantico'
+        ? `/api/search-semantico?q=${encodeURIComponent(q)}&limite=20${filtro}`
+        : `/api/search?q=${encodeURIComponent(q)}&limit=30${filtro}`;
+      const d = await obter(url);
+      itens = d.results || d.resultados || [];
+    }
+    ultimos = itens;
+    if (!itens.length) {
+      alvo.innerHTML = `<div class="vazio"><h3>Nada encontrado para “${esc(q)}”</h3><p>Tente um termo mais curto, outro tribunal ou o modo por significado.</p></div>`;
+      return;
+    }
+    alvo.innerHTML = avisoDemo(itens) +
+      `<div class="barra-res"><p>${itens.length} ${itens.length === 1 ? 'resultado' : 'resultados'} para “${esc(q)}”</p>
+        <div class="acoes"><button class="btn btn-sec" type="button" data-exportar="csv">Exportar CSV</button><button class="btn btn-sec" type="button" data-exportar="json">Exportar JSON</button></div></div>` +
+      extra + `<ul class="lista">${itens.map(linha).join('')}</ul>`;
+  } catch (err) {
+    alvo.innerHTML = modo === 'fulltext'
+      ? '<div class="vazio"><h3>Não foi possível pesquisar agora</h3><p>Tente de novo em instantes.</p></div>'
+      : '<div class="vazio"><h3>Este modo não está ativo nesta instalação</h3><p>Use “Palavras da ementa” ou ative o índice vetorial no servidor.</p></div>';
   }
+}
+$('form-busca').addEventListener('submit', pesquisar);
+$('sugestoes').addEventListener('click', e => {
+  if (e.target.tagName === 'BUTTON') { $('query').value = e.target.textContent; pesquisar(); }
+});
+$('resultados').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.abrir) abrirDetalhe(Number(b.dataset.abrir));
+  if (b.dataset.salvar) salvar(Number(b.dataset.salvar));
+  if (b.dataset.exportar) exportar(b.dataset.exportar);
+});
 
-  resultsDiv.innerHTML = items.map(r => `
-    <div class="card">
-      <div class="card-header">
-        <span class="card-tribunal">${esc(r.tribunal)}</span>
-        <span class="card-area">${esc(r.area || 'N/A')}</span>
-        <span class="card-numero">${esc(r.numero || 'S/N')}</span>
-        <span class="card-data">${esc(r.data_julgamento || '')}</span>
-      </div>
-      <div class="card-ementa">${esc(r.snippet || r.trecho || r.ementa || '')}</div>
-      <div class="card-actions">
-        <a href="#" onclick="showDetail(${r.id}); return false;">Ver acordao completo</a>
-        <a href="#" onclick="addFavorite(${r.id}); return false;">Favoritar</a>
-      </div>
-    </div>
-  `).join('');
+/* Detalhe */
+let focoAntes = null;
+async function abrirDetalhe(id) {
+  try {
+    const data = await obter('/api/acordao/' + id);
+    $('det-meta').innerHTML = `<span class="trib">${esc(data.tribunal)}</span>${data.area ? `<span class="sep"></span><span>${esc(data.area)}</span>` : ''}${data.data_julgamento ? `<span class="sep"></span><span>Julgado em ${esc(dataBR(data.data_julgamento))}</span>` : ''}`;
+    $('det-titulo').textContent = data.numero || 'Sem número';
+    const blocos = [['Relator', data.relator], ['Tema', data.tema], ['Ementa', data.ementa], ['Relatório', data.relatorio], ['Voto', data.voto], ['Dispositivo', data.dispositivo]];
+    const fonte = data.url_origem ? safeUrl(data.url_origem) : '';
+    $('det-corpo').innerHTML = (/^Exemplo\b/.test(data.numero || '') ? avisoDemo([data]) : '') +
+      blocos.filter(([, v]) => v).map(([t, v]) => `<section><h3>${t}</h3><p>${esc(v)}</p></section>`).join('') +
+      (fonte ? `<section><h3>Fonte</h3><p><a href="${esc(fonte)}" target="_blank" rel="noopener noreferrer">${esc(data.url_origem)}</a></p></section>` : '') +
+      `<div style="margin-top:20px"><button class="btn btn-sec" type="button" data-salvar="${Number(data.id)}">Salvar acórdão</button></div>`;
+    focoAntes = document.activeElement;
+    $('veu').classList.add('aberto'); $('detalhe').classList.add('aberto'); $('detalhe').setAttribute('aria-hidden', 'false');
+    $('fechar').focus();
+  } catch (e) { avisar('Não foi possível abrir o acórdão.'); }
+}
+function fecharDetalhe() {
+  $('veu').classList.remove('aberto'); $('detalhe').classList.remove('aberto'); $('detalhe').setAttribute('aria-hidden', 'true');
+  if (focoAntes) focoAntes.focus();
+}
+$('fechar').addEventListener('click', fecharDetalhe);
+$('veu').addEventListener('click', fecharDetalhe);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('detalhe').classList.contains('aberto')) fecharDetalhe(); });
+$('det-corpo').addEventListener('click', e => { const b = e.target.closest('[data-salvar]'); if (b) salvar(Number(b.dataset.salvar)); });
+
+/* Exportação local dos resultados exibidos */
+function exportar(fmt) {
+  if (!ultimos.length) return;
+  const campos = ['tribunal', 'numero', 'area', 'data_julgamento', 'relator', 'ementa'];
+  const linhas = ultimos.map(r => Object.fromEntries(campos.map(c => [c, (r[c] ?? r.snippet ?? '').toString().replace(/<\/?mark>/g, '')])));
+  let conteudo, tipo;
+  if (fmt === 'csv') {
+    const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+    conteudo = '﻿' + [campos.join(';'), ...linhas.map(l => campos.map(c => q(l[c])).join(';'))].join('\r\n');
+    tipo = 'text/csv;charset=utf-8';
+  } else {
+    conteudo = JSON.stringify(linhas, null, 2); tipo = 'application/json';
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+  a.download = 'jurisbusca-resultados.' + fmt;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-async function showDetail(id) {
-  const res = await fetch(API + '/api/acordao/' + id);
-  const data = await res.json();
-  const body = document.getElementById('modal-body');
-  body.innerHTML = `
-    <h2>${esc(data.tribunal)} - ${esc(data.numero || 'S/N')}</h2>
-    <div class="field"><label>Relator</label><p>${esc(data.relator || 'N/A')}</p></div>
-    <div class="field"><label>Data do Julgamento</label><p>${esc(data.data_julgamento || 'N/A')}</p></div>
-    <div class="field"><label>Area</label><p>${esc(data.area || 'N/A')}</p></div>
-    <div class="field"><label>Tema</label><p>${esc(data.tema || 'N/A')}</p></div>
-    <div class="field"><label>Ementa</label><p>${esc(data.ementa || 'N/A')}</p></div>
-    <div class="field"><label>Relatorio</label><p>${esc(data.relatorio || 'N/A')}</p></div>
-    <div class="field"><label>Voto</label><p>${esc(data.voto || 'N/A')}</p></div>
-    <div class="field"><label>Dispositivo</label><p>${esc(data.dispositivo || 'N/A')}</p></div>
-    ${data.url_origem ? (safeUrl(data.url_origem) ? '<div class="field"><label>Fonte</label><p><a href="' + esc(safeUrl(data.url_origem)) + '" target="_blank" rel="noopener noreferrer">' + esc(data.url_origem) + '</a></p></div>' : '') : ''}
-  `;
-  document.getElementById('modal').style.display = 'block';
+/* Panorama */
+async function carregarPanorama() {
+  if (!stats) await carregarBase();
+  if (!stats) return;
+  $('numeros').innerHTML = [['Acórdãos', stats.total_acordaos], ['Tribunais', stats.tribunais.length], ['Áreas do direito', stats.areas.length]]
+    .map(([t, n]) => `<div><dt>${t}</dt><dd>${esc(n)}</dd></div>`).join('');
+  $('pan-tribunais').innerHTML = stats.tribunais.map(t => `<button type="button" data-filtro="tribunal" data-valor="${esc(t)}">${esc(t)}</button>`).join('');
+  $('pan-areas').innerHTML = stats.areas.map(a => `<button type="button" data-filtro="area" data-valor="${esc(a)}">${esc(a)}</button>`).join('');
 }
+$('panorama').addEventListener('click', e => {
+  const b = e.target.closest('[data-filtro]'); if (!b) return;
+  $(b.dataset.filtro).value = b.dataset.valor; abrirAba('busca'); $('query').focus();
+});
 
-function closeModal() {
-  document.getElementById('modal').style.display = 'none';
-}
-window.onclick = function(e) {
-  if (e.target.id === 'modal') closeModal();
+/* Roteiros */
+const ROTEIROS = {
+  analise_acordao: ['Análise de acórdão', 'Separa ementa, relatório, voto, dispositivo, área e tema.', 'Texto do acórdão', '/api/ia/analisar-acordao', 'texto'],
+  conferencia_citacoes: ['Conferência de citações', 'Verifica se os precedentes citados numa peça existem e dizem o que a peça afirma.', 'Citações da peça', '/api/ia/conferir-citacoes', 'citacoes'],
+  extrator_argumentos: ['Argumentos e fundamentos', 'Lista teses, fundamentos legais e precedentes de uma decisão.', 'Texto da decisão', '/api/ia/extrair-argumentos', 'decisao'],
+  auditoria_acordao: ['Auditoria de acórdão', 'Aponta lacunas de fundamentação e contradições internas.', 'Texto do acórdão', '/api/ia/auditar-acordao', 'texto'],
+  busca_jurisprudencia: ['Pesquisa por tese', 'Orienta a busca de precedentes a favor e contra uma tese.', 'Tese ou tema', '/api/ia/buscar-jurisprudencia', 'tema'],
+  pesquisa_teses: ['Temas repetitivos', 'Procura temas repetitivos e de repercussão geral ligados ao assunto.', 'Tema', '/api/ia/pesquisar-teses', 'tema'],
+  leitura_profunda: ['Leitura aprofundada', 'Resumo estruturado de um documento longo, com pontos de atenção.', 'Texto do documento', '/api/ia/leitura-profunda', 'documento'],
+  contraditorio_simulado: ['Contraditório simulado', 'Monta os melhores argumentos da parte contrária a uma tese.', 'Tese', '/api/ia/contraditorio-simulado', 'tese']
 };
-
-async function loadDashboard() {
-  const res = await fetch(API + '/api/stats');
-  const data = await res.json();
-  document.getElementById('dash-cards').innerHTML = `
-    <div class="dash-card"><div class="number">${data.total_acordaos}</div><div class="label">Acordaos</div></div>
-    <div class="dash-card"><div class="number">${data.tribunais.length}</div><div class="label">Tribunais</div></div>
-    <div class="dash-card"><div class="number">${data.areas.length}</div><div class="label">Areas</div></div>
-  `;
-  document.getElementById('dash-tribunais').innerHTML = data.tribunais.map(t => 
-    `<span style="background:var(--accent);color:#fff;padding:4px 10px;border-radius:4px;margin:4px;display:inline-block;font-size:13px;">${esc(t)}</span>`
-  ).join('');
-  document.getElementById('dash-areas').innerHTML = data.areas.map(a => 
-    `<span style="background:var(--light);color:var(--accent);padding:4px 10px;border-radius:4px;margin:4px;display:inline-block;font-size:13px;">${esc(a)}</span>`
-  ).join('');
+let roteiroAtual = null;
+function carregarRoteiros() {
+  if ($('lista-roteiros').children.length) return;
+  $('lista-roteiros').innerHTML = Object.entries(ROTEIROS).map(([id, [nome, desc]]) =>
+    `<li><button type="button" data-rot="${id}" aria-pressed="false"><strong>${nome}</strong><span>${desc}</span></button></li>`).join('');
+  escolherRoteiro('analise_acordao');
 }
-
-async function loadIA() {
-  const [prompts, agentes, metodos] = await Promise.all([
-    fetch(API + '/api/prompts').then(r => r.json()),
-    fetch(API + '/api/agentes-mcp').then(r => r.json()),
-    fetch(API + '/api/metodos').then(r => r.json())
-  ]);
-  document.getElementById('prompts-list').innerHTML = prompts.prompts.map(p => 
-    `<div class="ia-section"><h3>${esc(p.nome)}</h3><p>${esc(p.descricao)}</p><button onclick="testPrompt('${esc(p.id)}')">Testar</button></div>`
-  ).join('');
-  document.getElementById('agentes-list').innerHTML = agentes.agentes.map(a => 
-    `<div class="ia-section"><h3>${esc(a.nome)}</h3><p>${esc(a.descricao)}</p></div>`
-  ).join('');
-  document.getElementById('metodos-list').innerHTML = metodos.metodos.map(m => 
-    `<div class="ia-section"><h3>${esc(m.nome)}</h3><p>${esc(m.descricao)}</p></div>`
-  ).join('');
+function escolherRoteiro(id) {
+  roteiroAtual = id;
+  const [nome, desc, rotulo] = ROTEIROS[id];
+  $('rot-titulo').textContent = nome; $('rot-desc').textContent = desc; $('rot-rotulo').textContent = rotulo;
+  $('rot-saida').hidden = true;
+  document.querySelectorAll('[data-rot]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rot === id)));
 }
+$('lista-roteiros').addEventListener('click', e => { const b = e.target.closest('[data-rot]'); if (b) escolherRoteiro(b.dataset.rot); });
+$('form-roteiro').addEventListener('submit', async e => {
+  e.preventDefault();
+  const texto = $('rot-texto').value.trim();
+  if (!texto) { $('rot-texto').focus(); return; }
+  const [, , , rota, param] = ROTEIROS[roteiroAtual];
+  try {
+    const d = await obter(`${rota}?${param}=${encodeURIComponent(texto)}`);
+    $('rot-prompt').textContent = d.prompt || '';
+    $('rot-saida').hidden = false;
+  } catch (err) { avisar('Não foi possível montar o pedido. O texto pode ser longo demais.'); }
+});
+$('copiar').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('rot-prompt').textContent); avisar('Pedido copiado.'); }
+  catch (e) { avisar('Selecione o texto e copie manualmente.'); }
+});
 
-async function testPrompt(id) {
-  const texto = prompt('Digite o texto para o prompt ' + id + ':');
-  if (!texto) return;
-  const endpoints = {
-    'analise_acordao': '/api/ia/analisar-acordao',
-    'conferencia_citacoes': '/api/ia/conferir-citacoes',
-    'extrator_argumentos': '/api/ia/extrair-argumentos',
-    'auditoria_acordao': '/api/ia/auditar-acordao',
-    'busca_jurisprudencia': '/api/ia/buscar-jurisprudencia',
-    'pesquisa_teses': '/api/ia/pesquisar-teses',
-    'leitura_profunda': '/api/ia/leitura-profunda',
-    'contraditorio_simulado': '/api/ia/contraditorio-simulado'
-  };
-  const paramNames = {
-    'analise_acordao': 'texto', 'conferencia_citacoes': 'citacoes',
-    'extrator_argumentos': 'decisao', 'auditoria_acordao': 'texto',
-    'busca_jurisprudencia': 'tema', 'pesquisa_teses': 'tema',
-    'leitura_profunda': 'documento', 'contraditorio_simulado': 'tese'
-  };
-  const url = API + endpoints[id] + '?' + paramNames[id] + '=' + encodeURIComponent(texto);
-  const res = await fetch(url);
-  const data = await res.json();
-  alert('Prompt gerado! Verifique o console (F12) para copiar.');
-  console.log('PROMPT GERADO:', data.prompt);
-}
-
-async function uploadPdf() {
-  const file = document.getElementById('pdf-file').files[0];
-  if (!file) { alert('Selecione um arquivo PDF.'); return; }
-  const formData = new FormData();
-  formData.append('file', file);
-  document.getElementById('parser-result').innerHTML = '<div class="loading">Processando PDF...</div>';
-  const res = await fetch(API + '/api/parser/upload', { method: 'POST', body: formData });
-  const data = await res.json();
-  if (data.error) {
-    document.getElementById('parser-result').innerHTML = '<div class="empty">' + esc(data.error) + '</div>';
-    return;
+/* PDF */
+const soltar = $('soltar');
+['dragenter', 'dragover'].forEach(ev => soltar.addEventListener(ev, e => { e.preventDefault(); soltar.classList.add('sobre'); }));
+['dragleave', 'drop'].forEach(ev => soltar.addEventListener(ev, e => { e.preventDefault(); soltar.classList.remove('sobre'); }));
+soltar.addEventListener('drop', e => { if (e.dataTransfer.files[0]) enviarPdf(e.dataTransfer.files[0]); });
+$('pdf-file').addEventListener('change', e => { if (e.target.files[0]) enviarPdf(e.target.files[0]); });
+async function enviarPdf(arquivo) {
+  if (!/\.pdf$/i.test(arquivo.name)) { avisar('Envie um arquivo PDF.'); return; }
+  $('soltar-info').textContent = arquivo.name;
+  $('parser-result').innerHTML = esqueleto();
+  const fd = new FormData(); fd.append('file', arquivo);
+  try {
+    const d = await obter('/api/parser/upload', { method: 'POST', body: fd });
+    if (d.error) { $('parser-result').innerHTML = `<div class="vazio"><h3>Não foi possível ler o PDF</h3><p>${esc(d.error)}</p></div>`; return; }
+    const campos = [['Tribunal', d.tribunal], ['Processo', d.numero_processo], ['Relator', d.relator], ['Julgamento', d.data_julgamento], ['Ementa', d.ementa], ['Dispositivo', d.dispositivo]];
+    $('parser-result').innerHTML = `<dl class="campos">${campos.map(([t, v]) => `<dt>${t}</dt><dd>${esc(v || 'Não identificado')}</dd>`).join('')}</dl>`;
+  } catch (e) {
+    $('parser-result').innerHTML = '<div class="vazio"><h3>Não foi possível ler o PDF</h3><p>Confira se o arquivo não está protegido e tem até 10 MB.</p></div>';
   }
-  document.getElementById('parser-result').innerHTML = `
-    <div class="card">
-      <div class="card-header">
-        <span class="card-tribunal">${esc(data.tribunal)}</span>
-        <span class="card-numero">${esc(data.numero_processo)}</span>
-      </div>
-      <div class="field"><label>Relator</label><p>${esc(data.relator)}</p></div>
-      <div class="field"><label>Data</label><p>${esc(data.data_julgamento)}</p></div>
-      <div class="field"><label>Ementa</label><p>${esc(data.ementa || '')}</p></div>
-      <div class="field"><label>Dispositivo</label><p>${esc(data.dispositivo || '')}</p></div>
-    </div>
-  `;
 }
 
-function addToHistory(q) {
-  if (history.includes(q)) return;
-  history.unshift(q);
-  if (history.length > 20) history.pop();
-  localStorage.setItem('jurisbusca_history', JSON.stringify(history));
+/* Histórico e salvos */
+function guardarHistorico(q) {
+  historico = [q, ...historico.filter(h => h !== q)].slice(0, 20);
+  gravar('jurisbusca_history', historico);
+}
+function carregarHistorico() {
+  $('history-list').innerHTML = historico.length
+    ? historico.map((q, i) => `<li><button type="button" data-hist="${i}">${esc(q)}</button></li>`).join('')
+    : '<li class="vazio-li">Nenhuma pesquisa ainda.</li>';
+  $('fav-list').innerHTML = favoritos.length
+    ? favoritos.map(f => `<li><button type="button" data-fav="${Number(f.id)}"><span>${esc(f.numero)}</span><span class="trib">${esc(f.tribunal)}</span></button></li>`).join('')
+    : '<li class="vazio-li">Nenhum acórdão salvo.</li>';
+}
+$('history-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-hist]'); if (!b) return;
+  $('query').value = historico[Number(b.dataset.hist)]; abrirAba('busca'); pesquisar();
+});
+$('fav-list').addEventListener('click', e => { const b = e.target.closest('[data-fav]'); if (b) abrirDetalhe(Number(b.dataset.fav)); });
+$('limpar').addEventListener('click', () => { historico = []; gravar('jurisbusca_history', historico); carregarHistorico(); });
+async function salvar(id) {
+  if (favoritos.some(f => f.id === id)) { avisar('Este acórdão já está salvo.'); return; }
+  try {
+    const d = await obter('/api/acordao/' + id);
+    favoritos.push({ id, tribunal: d.tribunal, numero: d.numero });
+    gravar('jurisbusca_favorites', favoritos);
+    avisar('Acórdão salvo no histórico.');
+  } catch (e) { avisar('Não foi possível salvar agora.'); }
 }
 
-function loadHistory() {
-  const list = document.getElementById('history-list');
-  list.innerHTML = history.map((q, i) => `<li data-i="${i}" onclick="document.getElementById('query').value=history[${i}]; showTab('busca'); doSearch();">${esc(q)}</li>`).join('') || '<li>Nenhuma busca realizada ainda.</li>';
-  const favList = document.getElementById('fav-list');
-  favList.innerHTML = favorites.map(f => `<li onclick="showDetail(${Number(f.id)})">${esc(f.tribunal)} - ${esc(f.numero)}</li>`).join('') || '<li>Nenhum favorito salvo.</li>';
-}
-
-function addFavorite(id) {
-  fetch(API + '/api/acordao/' + id).then(r => r.json()).then(data => {
-    if (!favorites.find(f => f.id === id)) {
-      favorites.push({ id, tribunal: data.tribunal, numero: data.numero });
-      localStorage.setItem('jurisbusca_favorites', JSON.stringify(favorites));
-      alert('Favorito salvo!');
-    } else {
-      alert('Ja esta nos favoritos.');
-    }
-  });
-}
-
-function clearHistory() {
-  history = [];
-  localStorage.removeItem('jurisbusca_history');
-  loadHistory();
-}
-
-function exportResults(format) {
-  const items = document.querySelectorAll('.card');
-  if (items.length === 0) { alert('Nenhum resultado para exportar.'); return; }
-  alert('Exportacao ' + format.toUpperCase() + ' disponivel via API. Use /api/search?q=termo&limit=100');
-}
-
-loadStats();
+carregarBase();
 </script>
 </body>
 </html>
-"
