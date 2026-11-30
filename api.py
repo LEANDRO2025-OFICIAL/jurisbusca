@@ -19,9 +19,6 @@ from ia import (
     pesquisar_teses,
     leitura_profunda,
     contraditorio_simulado,
-    listar_agentes_mcp,
-    listar_metodos,
-    get_agente_info,
 )
 from prompts import list_prompts, get_prompt, get_prompt_info
 from ia import (
@@ -33,9 +30,6 @@ from ia import (
     pesquisar_teses,
     leitura_profunda,
     contraditorio_simulado,
-    listar_agentes_mcp,
-    listar_metodos,
-    get_agente_info,
 )
 from parser_acordao import parse_acordao_pdf
 import tempfile
@@ -51,12 +45,17 @@ from dados import get_tribunais, get_areas, total_tribunais, total_areas
 from datajud import buscar_datajud, listar_tribunais_datajud, TRIBUNAL_CODIGOS
 
 app = FastAPI(
-    title="JurisBusca - Busca de Jurisprudencia + IA",
-    description="Prototipo MVP de busca de jurisprudencia, acordaos, normas e servicos de IA juridica",
+    title="JurisBusca",
+    description="Busca de jurisprudência, leitura de acórdãos e roteiros de análise jurídica",
     version="0.2.0",
 )
 
 seguranca.instalar(app)
+app.mount(
+    "/static",
+    StaticFiles(directory=os.path.join(os.path.dirname(__file__), "static")),
+    name="static",
+)
 
 
 @app.exception_handler(Exception)
@@ -208,7 +207,7 @@ def api_scraper_buscar_todos(
     return {"query": q, "total": len(resultados), "resultados": resultados}
 
 
-# === ENDPOINTS DE IA E PROMPTS (agregado do curso 'IA Juridico') ===
+# === Roteiros de análise ===
 
 
 @app.get("/api/prompts")
@@ -279,27 +278,6 @@ def api_ia_leitura(documento: str = Query(..., description="Texto do documento")
 @app.get("/api/ia/contraditorio-simulado")
 def api_ia_contraditorio(tese: str = Query(..., description="Tese")):
     return {"prompt": contraditorio_simulado(tese)}
-
-
-@app.get("/api/agentes-mcp")
-def api_agentes_mcp():
-    return {"agentes": listar_agentes_mcp()}
-
-
-@app.get("/api/metodos")
-def api_metodos():
-    return {"metodos": listar_metodos()}
-
-
-@app.get("/api/agente/{agente_id}")
-def api_agente(agente_id: str):
-    info = get_agente_info(agente_id)
-    if not info:
-        return JSONResponse({"error": "Agente nao encontrado"}, status_code=404)
-    return info
-
-
-# === ENDPOINT DE PARSER DE ACORDAO (PDF) ===
 
 
 @app.post("/api/parser/upload")
