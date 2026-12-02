@@ -14,11 +14,14 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+ENV HF_HOME=/app/.cache/huggingface
 # Baixa o modelo de embeddings (para evitar download na execução)
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')"
 
-# Copia todo o código da aplicação
+# Copia todo o código da aplicação e roda sem root
 COPY . .
+RUN useradd --create-home --uid 10001 app && chown -R app:app /app
+USER app
 
 # Expõe a porta 8000
 EXPOSE 8000

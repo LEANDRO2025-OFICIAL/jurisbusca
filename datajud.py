@@ -87,7 +87,9 @@ def buscar_datajud(
     """
     if not DATAJUD_APIKEY:
         return []
-    codigo = TRIBUNAL_CODIGOS.get(tribunal, tribunal.lower())
+    codigo = TRIBUNAL_CODIGOS.get(tribunal)
+    if not codigo:
+        return []
     url = f"{DATAJUD_BASE}/api_publica/{codigo}/_search"
 
     body = {

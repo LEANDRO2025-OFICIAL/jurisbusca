@@ -1,0 +1,12 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite*
+chroma_db/
+__pycache__/
+.venv/
+tests/
+.pytest_cache/

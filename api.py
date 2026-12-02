@@ -19,9 +19,6 @@ from ia import (
     pesquisar_teses,
     leitura_profunda,
     contraditorio_simulado,
-    listar_agentes_mcp,
-    listar_metodos,
-    get_agente_info,
 )
 from prompts import list_prompts, get_prompt, get_prompt_info
 from ia import (
@@ -33,12 +30,10 @@ from ia import (
     pesquisar_teses,
     leitura_profunda,
     contraditorio_simulado,
-    listar_agentes_mcp,
-    listar_metodos,
-    get_agente_info,
 )
 from parser_acordao import parse_acordao_pdf
 import tempfile
+import seguranca
 from busca_vetorial import (
     indexar_todos,
     busca_semantica,
@@ -50,10 +45,23 @@ from dados import get_tribunais, get_areas, total_tribunais, total_areas
 from datajud import buscar_datajud, listar_tribunais_datajud, TRIBUNAL_CODIGOS
 
 app = FastAPI(
-    title="JurisBusca - Busca de Jurisprudencia + IA",
-    description="Prototipo MVP de busca de jurisprudencia, acordaos, normas e servicos de IA juridica",
+    title="JurisBusca",
+    description="Busca de jurisprudência, leitura de acórdãos e roteiros de análise jurídica",
     version="0.2.0",
 )
+
+seguranca.instalar(app)
+app.mount(
+    "/static",
+    StaticFiles(directory=os.path.join(os.path.dirname(__file__), "static")),
+    name="static",
+)
+
+
+@app.exception_handler(Exception)
+async def _erro_generico(request, exc):
+    return JSONResponse({"error": "Erro interno"}, status_code=500)
+
 
 # Inicializa banco
 init_db()
@@ -151,6 +159,8 @@ def api_datajud_buscar(
     q: str = Query(..., description="Termo de busca"),
     limite: int = Query(10, ge=1, le=50),
 ):
+    if tribunal not in TRIBUNAL_CODIGOS:
+        return JSONResponse({"error": "Tribunal invalido"}, status_code=400)
     return {"resultados": buscar_datajud(tribunal, q, limite=limite)}
 
 
@@ -193,14 +203,11 @@ def api_scraper_buscar_todos(
     q: str = Query(..., description="Termo de busca"),
     limite_por_fonte: int = Query(5, ge=1, le=10),
 ):
-    return {
-        "query": q,
-        "total": len(buscar_todos(q, limite_por_fonte=limite_por_fonte)),
-        "resultados": buscar_todos(q, limite_por_fonte=limite_por_fonte),
-    }
+    resultados = buscar_todos(q, limite_por_fonte=limite_por_fonte)
+    return {"query": q, "total": len(resultados), "resultados": resultados}
 
 
-# === ENDPOINTS DE IA E PROMPTS (agregado do curso 'IA Juridico') ===
+# === Roteiros de análise ===
 
 
 @app.get("/api/prompts")
@@ -218,6 +225,11 @@ def api_prompt(prompt_id: str):
 
 @app.post("/api/prompt/{prompt_id}/format")
 def api_prompt_format(prompt_id: str, params: dict):
+    if len(params) > 20 or not all(
+        isinstance(k, str) and isinstance(v, str) and len(v) <= 20000
+        for k, v in params.items()
+    ):
+        return JSONResponse({"error": "Parametros invalidos"}, status_code=400)
     result = get_prompt(prompt_id, **params)
     if result is None:
         return JSONResponse(
@@ -268,27 +280,6 @@ def api_ia_contraditorio(tese: str = Query(..., description="Tese")):
     return {"prompt": contraditorio_simulado(tese)}
 
 
-@app.get("/api/agentes-mcp")
-def api_agentes_mcp():
-    return {"agentes": listar_agentes_mcp()}
-
-
-@app.get("/api/metodos")
-def api_metodos():
-    return {"metodos": listar_metodos()}
-
-
-@app.get("/api/agente/{agente_id}")
-def api_agente(agente_id: str):
-    info = get_agente_info(agente_id)
-    if not info:
-        return JSONResponse({"error": "Agente nao encontrado"}, status_code=404)
-    return info
-
-
-# === ENDPOINT DE PARSER DE ACORDAO (PDF) ===
-
-
 @app.post("/api/parser/upload")
 def api_parser_upload(file: UploadFile = File(...)):
     """Faz upload de um PDF de acordo e extrai campos estruturados."""
@@ -298,15 +289,21 @@ def api_parser_upload(file: UploadFile = File(...)):
         )
 
     try:
+        dados = file.file.read(seguranca.MAX_BODY + 1)
+        if len(dados) > seguranca.MAX_BODY:
+            return JSONResponse({"error": "Arquivo grande demais"}, status_code=413)
+        if not dados.startswith(b"%PDF-"):
+            return JSONResponse({"error": "PDF invalido"}, status_code=400)
         with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
-            tmp.write(file.file.read())
+            tmp.write(dados)
             tmp_path = tmp.name
-
-        resultado = parse_acordao_pdf(tmp_path)
-        os.unlink(tmp_path)
+        try:
+            resultado = parse_acordao_pdf(tmp_path)
+        finally:
+            os.unlink(tmp_path)
 
         return {
-            "arquivo": file.filename,
+            "arquivo": os.path.basename(file.filename or ""),
             "tribunal": resultado["tribunal"],
             "numero_processo": resultado["numero_processo"],
             "relator": resultado["relator"],
@@ -317,10 +314,8 @@ def api_parser_upload(file: UploadFile = File(...)):
             "dispositivo": resultado["dispositivo"],
             "tamanho_caracteres": resultado["tamanho_caracteres"],
         }
-    except Exception as e:
-        return JSONResponse(
-            {"error": f"Erro ao processar PDF: {str(e)}"}, status_code=500
-        )
+    except Exception:
+        return JSONResponse({"error": "Erro ao processar PDF"}, status_code=500)
 
 
 if __name__ == "__main__":

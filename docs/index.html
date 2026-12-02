@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JurisBusca · Jurisprudência para conferir antes de citar</title>
+<meta name="description" content="Pesquisa de jurisprudência com o termo em destaque, leitura do acórdão separada em ementa, relatório, voto e dispositivo, e roteiros de análise que proíbem a IA de inventar precedente.">
+<meta property="og:title" content="JurisBusca">
+<meta property="og:description" content="Jurisprudência que você consegue conferir antes de citar.">
+<meta property="og:image" content="site/busca.webp">
+<meta name="theme-color" content="#7a2433">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237a2433'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' font-weight='700' fill='white' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="site/fontes/serifa-600.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Serifa"; src: url("site/fontes/serifa-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("site/fontes/plex-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("site/fontes/plex-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("site/fontes/plex-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+:root {
+  --fundo: #f6f5f2; --papel: #fff; --tinta: #1d1b1a; --suave: #5f5a55; --fraco: #8c857e;
+  --linha: #e4e0d9; --vinho: #7a2433; --vinho-escuro: #611b28; --vinho-suave: #f5e9eb;
+  --realce: #f7e6bf; --escuro: #1f1416;
+  --serifa: "Serifa", Georgia, serif; --sans: "Plex", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font-family: var(--sans); color: var(--tinta); background: var(--fundo); line-height: 1.6; font-size: 16px; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+:focus-visible { outline: 2px solid var(--vinho); outline-offset: 3px; border-radius: 4px; }
+.int { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { font-family: var(--serifa); font-weight: 600; letter-spacing: -.015em; line-height: 1.12; }
+h2 { font-size: clamp(30px, 4vw, 42px); }
+.rot { font-size: 14px; font-weight: 600; color: var(--vinho); margin-bottom: 14px; }
+.lead { font-size: 18px; color: var(--suave); max-width: 600px; margin-top: 18px; }
+mark { background: var(--realce); color: inherit; padding: 0 3px; border-radius: 3px; }
+
+/* Topo */
+.topo { position: sticky; top: 0; z-index: 30; background: rgba(246,245,242,.86); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid transparent; transition: border-color .2s, background .2s; }
+.topo.rolou { border-bottom-color: var(--linha); background: rgba(246,245,242,.95); }
+.topo .int { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 24px; }
+.marca { font-family: var(--serifa); font-weight: 600; font-size: 24px; letter-spacing: -.015em; text-decoration: none; }
+.topo nav { display: flex; align-items: center; gap: 28px; font-size: 15px; }
+.topo nav a.lk { text-decoration: none; color: var(--suave); transition: color .15s; }
+.topo nav a.lk:hover { color: var(--tinta); }
+.btn { display: inline-flex; align-items: center; gap: 8px; justify-content: center; font-weight: 600; font-size: 15px; padding: 12px 20px; border-radius: 8px; text-decoration: none; border: 1px solid transparent; transition: transform .2s, box-shadow .2s, background .2s, border-color .2s; white-space: nowrap; }
+.btn:active { transform: scale(.98); }
+.btn-pri { background: var(--vinho); color: #fff; }
+.btn-pri:hover { background: var(--vinho-escuro); transform: translateY(-2px); box-shadow: 0 10px 24px -10px rgba(122,36,51,.6); }
+.btn-sec { background: var(--papel); border-color: var(--linha); color: var(--tinta); }
+.btn-sec:hover { border-color: var(--tinta); transform: translateY(-2px); }
+.btn svg { transition: transform .2s; }
+.btn:hover svg { transform: translateX(3px); }
+
+/* Hero */
+.hero { padding: 88px 0 0; overflow: hidden; }
+.hero h1 { font-size: clamp(40px, 6vw, 68px); max-width: 900px; }
+.hero h1 em { font-style: normal; background: linear-gradient(transparent 62%, var(--realce) 62%); padding: 0 2px; }
+.hero .acoes { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+.hero .fatos { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 36px; font-size: 14px; color: var(--suave); }
+.hero .fatos span { display: inline-flex; align-items: center; gap: 8px; }
+.hero .fatos span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--vinho); }
+.palco { margin-top: 64px; }
+.janela { border-radius: 14px 14px 0 0; overflow: hidden; background: var(--papel); border: 1px solid var(--linha); border-bottom: 0; box-shadow: 0 40px 80px -40px rgba(31,20,22,.45); }
+.janela .barra { height: 36px; display: flex; align-items: center; gap: 7px; padding: 0 14px; border-bottom: 1px solid var(--linha); background: #fbfaf8; }
+.janela .barra i { width: 10px; height: 10px; border-radius: 50%; background: var(--linha); }
+.janela .barra span { margin-left: 12px; font-size: 12px; color: var(--fraco); }
+.legenda { font-size: 13px; color: var(--fraco); margin-top: 10px; }
+
+section.bloco { padding: 112px 0; }
+.borda { border-top: 1px solid var(--linha); }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+
+/* Problema */
+.numeros { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 48px; border-top: 1px solid var(--linha); }
+.numeros div { padding: 28px 28px 0 0; }
+.numeros div + div { padding-left: 28px; border-left: 1px solid var(--linha); }
+.numeros strong { display: block; font-family: var(--serifa); font-size: 22px; font-weight: 600; line-height: 1.25; }
+.numeros p { color: var(--suave); font-size: 15px; margin-top: 8px; }
+
+/* Anatomia do acórdão */
+.anatomia { margin-top: 36px; border-top: 1px solid var(--linha); }
+.anatomia div { display: grid; grid-template-columns: 120px 1fr; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--linha); align-items: baseline; }
+.anatomia dt { font-weight: 600; font-size: 15px; color: var(--vinho); }
+.anatomia dd { font-size: 15px; color: var(--suave); }
+.figura { border-radius: 12px; overflow: hidden; border: 1px solid var(--linha); background: var(--papel); box-shadow: 0 30px 60px -36px rgba(31,20,22,.4); }
+
+/* Regra */
+.regra { margin-top: 40px; background: var(--papel); border: 1px solid var(--linha); border-left: 3px solid var(--vinho); border-radius: 10px; padding: 22px 24px; font-family: var(--mono); font-size: 14px; line-height: 1.7; color: var(--tinta); }
+.regra span { display: block; }
+.regra .cursor::after { content: ""; display: inline-block; width: 8px; height: 1.1em; background: var(--vinho); vertical-align: -3px; margin-left: 2px; animation: pisca 1s steps(2) infinite; }
+.lista-rot { list-style: none; margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.lista-rot li { padding: 12px 0; border-top: 1px solid var(--linha); font-size: 15px; }
+.lista-rot b { font-weight: 600; display: block; }
+.lista-rot small { font-size: 14px; color: var(--suave); }
+
+/* Recursos */
+.recursos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin-top: 48px; }
+.recursos div { padding: 24px 0; border-top: 1px solid var(--linha); }
+.recursos dt { font-weight: 600; font-size: 16px; }
+.recursos dd { color: var(--suave); font-size: 15px; margin-top: 6px; }
+
+/* Escuro */
+.escuro { background: var(--escuro); color: #ece4e4; }
+.escuro .rot { color: #e9a9b4; }
+.escuro h2 { color: #fff; }
+.escuro .lead { color: #bfb2b3; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 32px; margin-top: 56px; }
+.seg div { border-top: 1px solid rgba(255,255,255,.14); padding-top: 22px; }
+.seg h3 { font-family: var(--sans); font-size: 16px; font-weight: 600; color: #fff; letter-spacing: 0; }
+.seg p { font-size: 14.5px; color: #bfb2b3; margin-top: 8px; }
+
+/* Estado */
+.estado { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.estado div { background: var(--papel); border: 1px solid var(--linha); border-radius: 10px; padding: 20px 22px; }
+.estado b { display: block; font-size: 15px; }
+.estado p { font-size: 14.5px; color: var(--suave); margin-top: 6px; }
+.estado .s { font-size: 13px; font-weight: 600; margin-bottom: 8px; display: inline-flex; align-items: center; gap: 7px; }
+.estado .s::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.s.pronto { color: #2f7a4f; } .s.andamento { color: #9a6a00; }
+
+.final .caixa { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: end; }
+.final .acoes { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+footer { border-top: 1px solid var(--linha); padding: 28px 0; font-size: 14px; color: var(--fraco); }
+footer .int { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+footer a { color: var(--suave); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero .ent { animation: sobe .7s cubic-bezier(.22,1,.36,1) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+  .hero h1 em { background-size: 0 100%; background-repeat: no-repeat; animation: grifo .9s cubic-bezier(.22,1,.36,1) .7s forwards; background-image: linear-gradient(transparent 62%, var(--realce) 62%); background-color: transparent; }
+  .palco .janela { animation: palco 1s cubic-bezier(.22,1,.36,1) .35s backwards; }
+  .rev { opacity: 0; transform: translateY(24px); transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1); transition-delay: calc(var(--i, 0) * 80ms); }
+  .rev.ver { opacity: 1; transform: none; }
+  .regra span { opacity: 0; transform: translateX(-6px); transition: opacity .5s, transform .5s; transition-delay: calc(var(--i, 0) * 260ms); }
+  .regra.ver span { opacity: 1; transform: none; }
+  .figura img { transition: transform 1.2s cubic-bezier(.22,1,.36,1); }
+  .figura:hover img { transform: scale(1.015); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .regra .cursor::after { animation: none; }
+}
+@keyframes sobe { from { opacity: 0; transform: translateY(18px); } }
+@keyframes palco { from { opacity: 0; transform: translateY(60px) scale(.98); } }
+@keyframes grifo { to { background-size: 100% 100%; } }
+@keyframes pisca { to { visibility: hidden; } }
+
+@media (max-width: 900px) {
+  .topo nav a.lk { display: none; }
+  .duas, .final .caixa { grid-template-columns: 1fr; gap: 40px; }
+  .final .acoes { justify-content: flex-start; }
+  .recursos, .estado { grid-template-columns: 1fr 1fr; }
+  .seg { grid-template-columns: 1fr 1fr; gap: 32px; }
+  .numeros { grid-template-columns: 1fr; }
+  .numeros div, .numeros div + div { padding: 22px 0; border-left: 0; border-bottom: 1px solid var(--linha); }
+  section.bloco { padding: 80px 0; }
+}
+@media (max-width: 560px) {
+  .int { padding: 0 16px; }
+  .hero { padding-top: 56px; }
+  .recursos, .seg, .estado, .lista-rot { grid-template-columns: 1fr; }
+  .anatomia div { grid-template-columns: 1fr; gap: 2px; }
+  .btn { min-height: 46px; }
+  .topo .btn { padding: 10px 14px; font-size: 14px; }
+  .regra { font-size: 13px; padding: 18px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topo" id="topo">
+  <div class="int">
+    <a class="marca" href="#">JurisBusca</a>
+    <nav aria-label="Principal">
+      <a class="lk" href="#leitura">Leitura</a>
+      <a class="lk" href="#roteiros">Roteiros</a>
+      <a class="lk" href="#estado">Estado do produto</a>
+      <a class="lk" href="https://github.com/LEANDRO2025-OFICIAL/jurisbusca">Código</a>
+      <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=JurisBusca">Fale conosco</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="int">
+      <p class="rot ent">Pesquisa de jurisprudência para advocacia e procuradorias</p>
+      <h1 class="ent" style="--i:1">Jurisprudência que você consegue <em>conferir</em> antes de citar.</h1>
+      <p class="lead ent" style="--i:2">Pesquisa com o termo em destaque, acórdão separado em ementa, relatório, voto e dispositivo, e roteiros de análise que mandam a IA marcar como "a conferir" todo precedente que ela não puder provar.</p>
+      <div class="acoes ent" style="--i:3">
+        <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=JurisBusca">Quero acompanhar o lançamento
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <a class="btn btn-sec" href="https://github.com/LEANDRO2025-OFICIAL/jurisbusca">Ver o código no GitHub</a>
+      </div>
+      <div class="fatos ent" style="--i:4"><span>Texto analisado sem sair do servidor</span><span>Exportação em CSV e JSON</span><span>Leitura de acórdão em PDF</span></div>
+      <div class="palco">
+        <div class="janela">
+          <div class="barra"><i></i><i></i><i></i><span>Pesquisa por "dano moral"</span></div>
+          <img src="site/busca.webp" width="2000" height="1265" alt="Tela de pesquisa do JurisBusca com filtros de tribunal, área e modo, aviso de base de demonstração e resultados com o termo pesquisado em destaque">
+        </div>
+      </div>
+      <p class="legenda">Base de demonstração com acórdãos fictícios. Número, relator e ementa não correspondem a julgados reais.</p>
+    </div>
+  </section>
+
+  <section class="bloco borda">
+    <div class="int">
+      <p class="rot rev">O problema</p>
+      <h2 class="rev" style="--i:1">Citar precedente errado custa caro, e a IA erra com confiança.</h2>
+      <div class="numeros">
+        <div class="rev" style="--i:1"><strong>Precedente inventado parece verdadeiro.</strong><p>Assistentes de IA produzem número de processo, relator e ementa plausíveis para julgados que não existem.</p></div>
+        <div class="rev" style="--i:2"><strong>Ler o acórdão inteiro toma a tarde.</strong><p>O que interessa está espalhado entre relatório, voto e dispositivo, em PDFs de dezenas de páginas.</p></div>
+        <div class="rev" style="--i:3"><strong>A pesquisa se perde.</strong><p>O que foi lido ontem não está em lugar nenhum quando a peça é revisada.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco borda" id="leitura">
+    <div class="int duas">
+      <div>
+        <p class="rot rev">Leitura</p>
+        <h2 class="rev" style="--i:1">O acórdão aberto do jeito que o advogado lê.</h2>
+        <p class="lead rev" style="--i:2">Cada resultado abre ao lado da lista, sem perder a pesquisa, com as partes do julgado separadas.</p>
+        <dl class="anatomia">
+          <div class="rev"><dt>Ementa</dt><dd>O resumo oficial, com o termo pesquisado em destaque na lista.</dd></div>
+          <div class="rev" style="--i:1"><dt>Relatório</dt><dd>Os fatos e o caminho do processo até ali.</dd></div>
+          <div class="rev" style="--i:2"><dt>Voto</dt><dd>A fundamentação do relator.</dd></div>
+          <div class="rev" style="--i:3"><dt>Dispositivo</dt><dd>O que foi decidido, em uma frase.</dd></div>
+        </dl>
+      </div>
+      <div>
+        <div class="figura rev" style="--i:2"><img src="site/detalhe.webp" width="2000" height="1265" alt="Acórdão aberto em painel lateral com relator, tema, ementa, relatório, voto e dispositivo" loading="lazy"></div>
+        <p class="legenda">Acórdão de demonstração, fictício.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco borda" id="roteiros">
+    <div class="int duas">
+      <div>
+        <p class="rot rev">Roteiros de análise</p>
+        <h2 class="rev" style="--i:1">A IA que você já usa, com regras de quem revisa peça.</h2>
+        <p class="lead rev" style="--i:2">O JurisBusca monta o pedido pronto para o assistente de IA de sua preferência. Os roteiros que tratam de precedentes terminam com a mesma regra:</p>
+        <div class="regra" id="regra" aria-label="Regra incluída nos roteiros">
+          <span style="--i:0">Não invente número de processo, súmula, tema ou data.</span>
+          <span style="--i:1">Se não tiver certeza de um precedente, escreva "a conferir" ao lado.</span>
+          <span style="--i:2" class="cursor">Indique onde conferir cada precedente no site oficial do tribunal.</span>
+        </div>
+        <ul class="lista-rot">
+          <li class="rev"><b>Conferência de citações</b><small>Classifica cada citação de uma peça como consistente, suspeita ou não sei.</small></li>
+          <li class="rev" style="--i:1"><b>Auditoria de acórdão</b><small>Contradições, omissões e pontos para embargos.</small></li>
+          <li class="rev"><b>Contraditório simulado</b><small>Os três melhores argumentos da parte contrária.</small></li>
+          <li class="rev" style="--i:1"><b>Temas repetitivos</b><small>Repetitivos do STJ e repercussão geral do STF ligados ao assunto.</small></li>
+        </ul>
+      </div>
+      <div>
+        <div class="figura rev" style="--i:2"><img src="site/roteiros.webp" width="2000" height="1265" alt="Tela de roteiros de análise com a lista de roteiros, o texto colado e o pedido pronto para copiar" loading="lazy"></div>
+        <p class="legenda">Oito roteiros, todos com texto próprio do JurisBusca.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco borda">
+    <div class="int">
+      <p class="rot rev">Recursos</p>
+      <h2 class="rev" style="--i:1">O que já está no produto.</h2>
+      <dl class="recursos">
+        <div class="rev"><dt>Pesquisa por palavras</dt><dd>Índice de texto completo nas ementas, com filtros por tribunal e área do direito.</dd></div>
+        <div class="rev" style="--i:1"><dt>Leitura de PDF</dt><dd>Envie o acórdão em PDF e receba tribunal, número, relator, data e as seções separadas.</dd></div>
+        <div class="rev" style="--i:2"><dt>Panorama da base</dt><dd>O que está indexado por tribunal e área, com um clique para filtrar a pesquisa.</dd></div>
+        <div class="rev"><dt>Histórico e salvos</dt><dd>Pesquisas recentes e acórdãos salvos ficam no navegador do usuário.</dd></div>
+        <div class="rev" style="--i:1"><dt>Exportação</dt><dd>Resultados em CSV para planilha ou JSON para integração.</dd></div>
+        <div class="rev" style="--i:2"><dt>Integração com o DataJud</dt><dd>Consulta à API pública do CNJ com a chave de acesso do próprio usuário.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="bloco escuro" id="seguranca">
+    <div class="int">
+      <p class="rot rev">Sigilo</p>
+      <h2 class="rev" style="--i:1">A peça do cliente não vai parar num serviço de terceiros.</h2>
+      <p class="lead rev" style="--i:2">Os roteiros são montados no próprio servidor do JurisBusca. O texto só sai dali quando o usuário decide colar o pedido no assistente que escolheu.</p>
+      <div class="seg">
+        <div class="rev"><h3>Sem envio automático</h3><p>Nenhum texto colado ou PDF enviado é repassado a serviço externo de IA.</p></div>
+        <div class="rev" style="--i:1"><h3>Limite de uso</h3><p>Limite de requisições por IP e de tamanho de texto e de arquivo.</p></div>
+        <div class="rev" style="--i:2"><h3>Proteção no navegador</h3><p>Política de segurança de conteúdo, cabeçalhos restritivos e escape de todo texto exibido.</p></div>
+        <div class="rev" style="--i:3"><h3>Erros discretos</h3><p>Mensagens genéricas ao usuário e contêiner rodando sem privilégio de administrador.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco borda" id="estado">
+    <div class="int">
+      <p class="rot rev">Estado do produto</p>
+      <h2 class="rev" style="--i:1">Em desenvolvimento, e dizemos o que falta.</h2>
+      <p class="lead rev" style="--i:2">A interface, a leitura e os roteiros funcionam. A base pública que você vê nas telas é de demonstração.</p>
+      <div class="estado">
+        <div class="rev"><span class="s pronto">Pronto</span><b>Pesquisa, leitura e roteiros</b><p>Fluxo completo com a base de demonstração e com PDFs enviados pelo usuário.</p></div>
+        <div class="rev" style="--i:1"><span class="s andamento">Em andamento</span><b>Base com julgados oficiais</b><p>Carga de acórdãos a partir de fontes oficiais dos tribunais.</p></div>
+        <div class="rev" style="--i:2"><span class="s andamento">Em andamento</span><b>Pesquisa por significado</b><p>Busca semântica para achar julgados que usam outras palavras para a mesma tese.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco borda final">
+    <div class="int caixa">
+      <div>
+        <h2 class="rev">Escritório ou procuradoria interessada em testar?</h2>
+        <p class="lead rev" style="--i:1">Estamos selecionando os primeiros usuários. Conte como sua equipe pesquisa jurisprudência hoje.</p>
+      </div>
+      <div class="acoes rev" style="--i:2">
+        <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Teste%20do%20JurisBusca">Quero testar</a>
+        <a class="btn btn-sec" href="https://github.com/LEANDRO2025-OFICIAL/jurisbusca">Código no GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="int">
+    <span>JurisBusca, da LS AGI Brasil. Confira sempre a íntegra no site oficial do tribunal.</span>
+    <span>Contato: <a href="mailto:lslicitacoes22@gmail.com">lslicitacoes22@gmail.com</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var topo = document.getElementById('topo');
+  addEventListener('scroll', function () { topo.classList.toggle('rolou', scrollY > 8); }, { passive: true });
+  var alvos = document.querySelectorAll('.rev, .regra');
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    alvos.forEach(function (el) { el.classList.add('ver'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('ver'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+  alvos.forEach(function (el) { io.observe(el); });
+})();
+</script>
+</body>
+</html>
