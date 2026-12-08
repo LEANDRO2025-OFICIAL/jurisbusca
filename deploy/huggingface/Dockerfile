@@ -8,7 +8,8 @@ WORKDIR /home/app
 ARG REF=master
 RUN git clone --depth 1 --branch ${REF} https://github.com/leandro2025-oficial/jurisbusca.git src
 WORKDIR /home/app/src
-RUN pip install --no-cache-dir --user -r requirements.txt && \
+RUN pip install --no-cache-dir --user torch --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir --user -r requirements.txt && \
     python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')"
 EXPOSE 7860
 CMD ["python", "api.py"]

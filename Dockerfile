@@ -12,7 +12,10 @@ RUN apt-get update && apt-get install -y \
 
 # Copia requirements e instala dependências Python
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# torch só para CPU, antes do requirements: senão o sentence-transformers puxa o torch
+# com CUDA (vários GB de bibliotecas NVIDIA), e a imagem estoura tempo/espaço no build.
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir -r requirements.txt
 
 ENV HF_HOME=/app/.cache/huggingface
 # Baixa o modelo de embeddings (para evitar download na execução)
