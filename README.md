@@ -2,7 +2,9 @@
 
 Pesquisa de jurisprudência para advocacia e procuradorias, da LS AGI Brasil.
 
-Site de apresentação: [`docs/index.html`](./docs/index.html).
+Site de apresentação: [leandro2025-oficial.github.io/jurisbusca](https://leandro2025-oficial.github.io/jurisbusca/) (fonte em [`docs/index.html`](./docs/index.html)). Página do produto: [LS AGI Brasil · JurisBusca](https://leandro2025-oficial.github.io/leandrosantoslicitacoes/ls-agi/produtos/jurisbusca.html).
+
+**EN:** case-law search for lawyers and public attorneys, with highlighted terms, rulings split into summary, report, vote and holding, and analysis scripts that forbid the AI from inventing citations. Open source (MIT).
 
 - Pesquisa de texto completo nas ementas, com o termo em destaque e filtros por tribunal e área.
 - Acórdão aberto em painel lateral, separado em ementa, relatório, voto e dispositivo.
@@ -53,3 +55,8 @@ Limite de requisições por IP, limite de tamanho de texto e de arquivo, políti
 | `docs/` | Site de apresentação |
 
 Contato: lslicitacoes22@gmail.com
+
+
+## Licença / License
+
+MIT. Veja [LICENSE](./LICENSE).
