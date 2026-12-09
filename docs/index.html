@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JurisBusca · Jurisprudência para conferir antes de citar</title>
+<title>JurisBusca: jurisprudência para conferir antes de citar</title>
 <meta name="description" content="Pesquisa de jurisprudência com o termo em destaque, leitura do acórdão separada em ementa, relatório, voto e dispositivo, e roteiros de análise que proíbem a IA de inventar precedente.">
 <meta property="og:title" content="JurisBusca">
 <meta property="og:description" content="Jurisprudência que você consegue conferir antes de citar.">
@@ -165,16 +165,48 @@ footer a { color: var(--suave); }
   .topo .btn { padding: 10px 14px; font-size: 14px; }
   .regra { font-size: 13px; padding: 18px; }
 }
+
+/* Acréscimos */
+.pular { position: absolute; left: 16px; top: -60px; z-index: 50; background: var(--vinho); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+.pular:focus { top: 12px; }
+html { scroll-padding-top: 84px; }
+.janela .barra .selo, .term .barra .selo { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--vinho); background: var(--vinho-suave); border: 1px solid #e6cdd2; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.janela .barra span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.passos { margin: 32px 0 0 0; padding: 0; list-style: none; counter-reset: p; border-top: 1px solid var(--linha); }
+.passos li { counter-increment: p; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--linha); font-size: 15px; color: var(--suave); }
+.passos li::before { content: counter(p); font-family: var(--serifa); font-weight: 600; font-size: 18px; color: var(--vinho); font-variant-numeric: tabular-nums; }
+.passos code, .legenda code { font-family: var(--mono); font-size: .9em; background: var(--vinho-suave); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+.term { background: var(--escuro); color: #ece4e4; border-radius: 12px; overflow: hidden; min-width: 0; box-shadow: 0 30px 60px -36px rgba(31,20,22,.5); }
+.term + .term { margin-top: 20px; }
+.term .barra { display: flex; align-items: center; gap: 12px; min-height: 38px; padding: 0 14px; border-bottom: 1px solid rgba(255,255,255,.12); }
+.term .barra span { font-family: var(--mono); font-size: 12.5px; color: #bfb2b3; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.term .barra .selo { color: #f3d3d9; background: rgba(233,169,180,.14); border-color: rgba(233,169,180,.4); }
+.term pre { font-family: var(--mono); font-size: 13.5px; line-height: 1.65; padding: 18px 20px 20px; overflow-x: auto; white-space: pre; }
+.term pre:focus-visible { outline-color: #e9a9b4; outline-offset: -3px; }
+.duas > div { min-width: 0; }
+.s.falta { color: #6b635c; }
+.fraco, .legenda { color: #6f6862; }
+footer { color: #6f6862; }
+footer .familia { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+@media (max-width: 560px) {
+  .term pre { font-size: 12.5px; padding: 16px; }
+  .janela .barra { height: auto; min-height: 36px; flex-wrap: wrap; padding: 6px 12px; }
+  .janela .barra .selo { margin-left: 0; }
+  .term .barra { flex-wrap: wrap; padding: 6px 14px; }
+  .term .barra .selo { margin-left: 0; }
+}
 </style>
 </head>
 <body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="topo" id="topo">
   <div class="int">
-    <a class="marca" href="#">JurisBusca</a>
+    <a class="marca" href="#conteudo">JurisBusca</a>
     <nav aria-label="Principal">
       <a class="lk" href="#leitura">Leitura</a>
       <a class="lk" href="#roteiros">Roteiros</a>
+      <a class="lk" href="#rodar">Como rodar</a>
       <a class="lk" href="#estado">Estado do produto</a>
       <a class="lk" href="https://github.com/LEANDRO2025-OFICIAL/jurisbusca">Código</a>
       <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=JurisBusca">Fale conosco</a>
@@ -182,25 +214,24 @@ footer a { color: var(--suave); }
   </div>
 </header>
 
-<main>
+<main id="conteudo">
   <section class="hero">
     <div class="int">
       <p class="rot ent">Pesquisa de jurisprudência para advocacia e procuradorias</p>
       <h1 class="ent" style="--i:1">Jurisprudência que você consegue <em>conferir</em> antes de citar.</h1>
       <p class="lead ent" style="--i:2">Pesquisa com o termo em destaque, acórdão separado em ementa, relatório, voto e dispositivo, e roteiros de análise que mandam a IA marcar como "a conferir" todo precedente que ela não puder provar.</p>
       <div class="acoes ent" style="--i:3">
-        <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=JurisBusca">Quero acompanhar o lançamento
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-        <a class="btn btn-sec" href="https://github.com/LEANDRO2025-OFICIAL/jurisbusca">Ver o código no GitHub</a>
+        <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=JurisBusca">Quero acompanhar o lançamento</a>
+        <a class="btn btn-sec" href="#rodar">Rodar na sua máquina</a>
       </div>
       <div class="fatos ent" style="--i:4"><span>Texto analisado sem sair do servidor</span><span>Exportação em CSV e JSON</span><span>Leitura de acórdão em PDF</span></div>
       <div class="palco">
         <div class="janela">
-          <div class="barra"><i></i><i></i><i></i><span>Pesquisa por "dano moral"</span></div>
+          <div class="barra"><i></i><i></i><i></i><span>Pesquisa por “dano moral”</span><b class="selo">Base de demonstração fictícia</b></div>
           <img src="site/busca.webp" width="2000" height="1265" alt="Tela de pesquisa do JurisBusca com filtros de tribunal, área e modo, aviso de base de demonstração e resultados com o termo pesquisado em destaque">
         </div>
       </div>
-      <p class="legenda">Base de demonstração com acórdãos fictícios. Número, relator e ementa não correspondem a julgados reais.</p>
+      <p class="legenda">Captura da interface rodando com a base de demonstração fictícia: 24 acórdãos inventados para teste. Número, relator e ementa não correspondem a julgados reais.</p>
     </div>
   </section>
 
@@ -231,7 +262,7 @@ footer a { color: var(--suave); }
       </div>
       <div>
         <div class="figura rev" style="--i:2"><img src="site/detalhe.webp" width="2000" height="1265" alt="Acórdão aberto em painel lateral com relator, tema, ementa, relatório, voto e dispositivo" loading="lazy"></div>
-        <p class="legenda">Acórdão de demonstração, fictício.</p>
+        <p class="legenda">Base de demonstração fictícia. O acórdão exibido não existe.</p>
       </div>
     </div>
   </section>
@@ -256,7 +287,7 @@ footer a { color: var(--suave); }
       </div>
       <div>
         <div class="figura rev" style="--i:2"><img src="site/roteiros.webp" width="2000" height="1265" alt="Tela de roteiros de análise com a lista de roteiros, o texto colado e o pedido pronto para copiar" loading="lazy"></div>
-        <p class="legenda">Oito roteiros, todos com texto próprio do JurisBusca.</p>
+        <p class="legenda">Oito roteiros, todos com texto próprio do JurisBusca. Tela com a base de demonstração fictícia.</p>
       </div>
     </div>
   </section>
@@ -282,10 +313,57 @@ footer a { color: var(--suave); }
       <h2 class="rev" style="--i:1">A peça do cliente não vai parar num serviço de terceiros.</h2>
       <p class="lead rev" style="--i:2">Os roteiros são montados no próprio servidor do JurisBusca. O texto só sai dali quando o usuário decide colar o pedido no assistente que escolheu.</p>
       <div class="seg">
-        <div class="rev"><h3>Sem envio automático</h3><p>Nenhum texto colado ou PDF enviado é repassado a serviço externo de IA.</p></div>
+        <div class="rev"><h3>Sem envio automático</h3><p>Nenhum texto colado ou PDF enviado é repassado a serviço externo de IA. A consulta ao DataJud, quando usada, envia ao CNJ o termo pesquisado.</p></div>
         <div class="rev" style="--i:1"><h3>Limite de uso</h3><p>Limite de requisições por IP e de tamanho de texto e de arquivo.</p></div>
         <div class="rev" style="--i:2"><h3>Proteção no navegador</h3><p>Política de segurança de conteúdo, cabeçalhos restritivos e escape de todo texto exibido.</p></div>
         <div class="rev" style="--i:3"><h3>Erros discretos</h3><p>Mensagens genéricas ao usuário e contêiner rodando sem privilégio de administrador.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco borda" id="rodar">
+    <div class="int duas">
+      <div>
+        <p class="rot rev">Como rodar</p>
+        <h2 class="rev" style="--i:1">Quatro comandos e a interface abre no navegador.</h2>
+        <p class="lead rev" style="--i:2">Ainda não há instância pública do JurisBusca. Para ver funcionando, rode na sua máquina com Python 3.12 (a versão usada no contêiner) ou com Docker.</p>
+        <ol class="passos">
+          <li class="rev"><span>Instale as dependências. A instalação é pesada: inclui as bibliotecas da pesquisa por significado.</span></li>
+          <li class="rev"><span>Crie o banco SQLite com índice de texto completo.</span></li>
+          <li class="rev"><span>Carregue a base de demonstração fictícia, com 24 acórdãos.</span></li>
+          <li class="rev"><span>Suba o servidor e abra <code>http://localhost:8000</code>.</span></li>
+        </ol>
+        <p class="legenda rev">Para consultar o DataJud, defina a variável <code>DATAJUD_APIKEY</code> com a sua chave da API pública do CNJ.</p>
+      </div>
+      <div>
+        <div class="term rev">
+          <div class="barra"><span>terminal</span></div>
+          <pre tabindex="0" role="region" aria-label="Comandos para rodar o JurisBusca">git clone https://github.com/LEANDRO2025-OFICIAL/jurisbusca.git
+cd jurisbusca
+pip install -r requirements.txt
+python db.py
+python scraper.py
+python api.py</pre>
+        </div>
+        <div class="term rev" style="--i:1">
+          <div class="barra"><span>GET /api/search?q=dano+moral&amp;limit=1</span><b class="selo">Base de demonstração fictícia</b></div>
+          <pre tabindex="0" role="region" aria-label="Trecho da resposta da API de pesquisa">{
+  "query": "dano moral",
+  "total": 1,
+  "results": [
+    {
+      "id": 1,
+      "tribunal": "STJ",
+      "numero": "Exemplo 01",
+      "data_julgamento": "2024-03-15",
+      "relator": "Relator fictício",
+      "area": "Civil",
+      "snippet": "DIREITO CIVIL. RESPONSABILIDADE CIVIL. &lt;mark&gt;DANO&lt;/mark&gt; &lt;mark&gt;MORAL&lt;/mark&gt;. [...]"
+    }
+  ]
+}</pre>
+        </div>
+        <p class="legenda">Trecho da resposta real da API local, com campos omitidos e o texto da ementa encurtado. O registro é fictício.</p>
       </div>
     </div>
   </section>
@@ -294,11 +372,13 @@ footer a { color: var(--suave); }
     <div class="int">
       <p class="rot rev">Estado do produto</p>
       <h2 class="rev" style="--i:1">Em desenvolvimento, e dizemos o que falta.</h2>
-      <p class="lead rev" style="--i:2">A interface, a leitura e os roteiros funcionam. A base pública que você vê nas telas é de demonstração.</p>
+      <p class="lead rev" style="--i:2">A interface, a leitura e os roteiros funcionam. A base que você vê nas telas é de demonstração, com acórdãos fictícios.</p>
       <div class="estado">
         <div class="rev"><span class="s pronto">Pronto</span><b>Pesquisa, leitura e roteiros</b><p>Fluxo completo com a base de demonstração e com PDFs enviados pelo usuário.</p></div>
         <div class="rev" style="--i:1"><span class="s andamento">Em andamento</span><b>Base com julgados oficiais</b><p>Carga de acórdãos a partir de fontes oficiais dos tribunais.</p></div>
-        <div class="rev" style="--i:2"><span class="s andamento">Em andamento</span><b>Pesquisa por significado</b><p>Busca semântica para achar julgados que usam outras palavras para a mesma tese.</p></div>
+        <div class="rev" style="--i:2"><span class="s andamento">Em teste</span><b>Pesquisa por significado</b><p>Busca semântica para achar julgados que usam outras palavras para a mesma tese. O modo já aparece na interface e baixa um modelo de linguagem na primeira execução.</p></div>
+        <div class="rev"><span class="s andamento">Em teste</span><b>Coleta em páginas públicas</b><p>Coletores para páginas públicas de tribunais e do Diário Oficial existem no código, fora da interface, e podem falhar quando o portal muda ou bloqueia o acesso.</p></div>
+        <div class="rev" style="--i:1"><span class="s falta">Ainda não</span><b>Instância pública e contas de usuário</b><p>Não há endereço público para testar nem cadastro. Hoje o JurisBusca roda na máquina de quem instala.</p></div>
       </div>
     </div>
   </section>
@@ -307,7 +387,7 @@ footer a { color: var(--suave); }
     <div class="int caixa">
       <div>
         <h2 class="rev">Escritório ou procuradoria interessada em testar?</h2>
-        <p class="lead rev" style="--i:1">Estamos selecionando os primeiros usuários. Conte como sua equipe pesquisa jurisprudência hoje.</p>
+        <p class="lead rev" style="--i:1">Procuramos os primeiros escritórios e procuradorias para testar. Conte como sua equipe pesquisa jurisprudência hoje.</p>
       </div>
       <div class="acoes rev" style="--i:2">
         <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=Teste%20do%20JurisBusca">Quero testar</a>
@@ -319,8 +399,14 @@ footer a { color: var(--suave); }
 
 <footer>
   <div class="int">
-    <span>JurisBusca, da LS AGI Brasil. Confira sempre a íntegra no site oficial do tribunal.</span>
+    <span>JurisBusca, da <a href="https://leandro2025-oficial.github.io/LS-AGI-BRASIL/">LS AGI Brasil</a>. Confira sempre a íntegra no site oficial do tribunal.</span>
     <span>Contato: <a href="mailto:lslicitacoes22@gmail.com">lslicitacoes22@gmail.com</a></span>
+    <nav class="familia" aria-label="Outros produtos da LS AGI Brasil">
+      <a href="https://leandro2025-oficial.github.io/LS-AGI-BRASIL/produtos/jurisbusca.html">Página do produto</a>
+      <a href="https://leandro2025-oficial.github.io/licitacao-14133/">licitacao-14133</a>
+      <a href="https://leandro2025-oficial.github.io/fiscalize/">CicloGov</a>
+      <a href="https://leandro2025-oficial.github.io/ls-busca/">LS Licitante</a>
+    </nav>
   </div>
 </footer>
 
