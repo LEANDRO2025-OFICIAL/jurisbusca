@@ -2,7 +2,9 @@
 
 Pesquisa de jurisprudência para advocacia e procuradorias, da LS AGI Brasil.
 
-Site de apresentação: [`docs/index.html`](./docs/index.html).
+Site de apresentação: https://leandro2025-oficial.github.io/jurisbusca/ (código em [`docs/index.html`](./docs/index.html)).
+
+Contato: lslicitacoes22@gmail.com
 
 - Pesquisa de texto completo nas ementas, com o termo em destaque e filtros por tribunal e área.
 - Acórdão aberto em painel lateral, separado em ementa, relatório, voto e dispositivo.
