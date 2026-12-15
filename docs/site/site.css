@@ -148,10 +148,52 @@ footer .int { padding-block: 3.5rem; justify-content: space-between; }
 .familia { width: 100%; padding-top: 2rem; border-top: 1px solid #b9757d; }
 footer :focus-visible { outline-color: white; }
 
+/* O recorte só afeta a captura. A legenda e o controle ficam fora do zoom. */
+#leitura .figura { overflow: clip; }
+.painel { position: relative; transform-origin: 100% 85%; }
+.marcacao { position: absolute; inset: 0; width: 100%; pointer-events: none; mix-blend-mode: multiply; }
+#leitura .ampliar { position: static; float: right; margin: 10px 0 0 12px; }
+
+/* O retrato impresso e a trajetória dividem a mesma página. */
+.fundador { background: #f4ede2; position: relative; border-top: 1px solid var(--linha); }
+.fundador .int { display: grid; grid-template-columns: 39% minmax(0, 1fr); column-gap: 10%; grid-template-rows: auto auto 1fr; }
+.fundador-titulo { grid-column: 2; }
+.fundador h2 em { color: var(--vinho); }
+.fundador .lead { max-width: 60ch; }
+.fundador-acervo { grid-area: 1 / 1 / 4; color: var(--papel); }
+.fundador-acervo::before { content: ""; position: absolute; inset: 0 calc(50% + min(8vw, 120px)) 0 0; background: var(--vinho); }
+.retrato { position: relative; width: min(87%, 420px); margin: 0 0 4.5rem auto; isolation: isolate; rotate: -3deg; }
+.retrato::before, .retrato::after { content: ""; position: absolute; inset: -2%; z-index: -1; background: #fffaf1; box-shadow: 0 14px 28px #28120938; }
+.retrato::before { background: #ded0ba; rotate: 7deg; }
+.retrato img { aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 22%; }
+.fundador-valores { position: relative; max-width: 88%; }
+.fundador-numero { border-top: 1px solid #c88086; padding-block: 1.5rem; }
+.fundador-numero strong { display: block; font-size: clamp(2.65rem, 4vw, 4rem); font-variant-numeric: lining-nums; margin-bottom: .3rem; }
+.fundador-numero span { display: block; max-width: 35ch; }
+.fundador-fonte { border-top: 1px solid #c88086; padding-top: 1.5rem; font-size: .9rem; color: #f7e5dd; }
+.fundador-perfil { margin-top: 2.4rem; }
+.fundador-trajetoria > div { padding-block: 1.45rem; border-top: 1px solid #cfc4b4; }
+.fundador-trajetoria dt { color: var(--vinho); margin-bottom: .65rem; }
+.fundador-perfil a { color: var(--vinho); font-weight: 500; }
+.fundador-perfil a:hover { text-decoration-thickness: 2px; }
+.links-fundador { display: flex; flex-wrap: wrap; gap: .75rem 1.75rem; }
+.links-fundador a { padding-block: .5rem; }
+
+@keyframes desdobrar {
+  from { transform: translateY(1rem); clip-path: inset(0 0 100% 0); }
+  to { transform: none; clip-path: inset(0); }
+}
+html.mov .revelada { animation: desdobrar .55s cubic-bezier(.22,.7,.22,1); }
+html.mov .revelada:focus-within { animation: none; }
+
+@media (max-width: 1440px) {
+  .topo .btn { margin-left: 0; }
+  .topo nav { gap: 1.6vw; }
+  .topo .int { gap: 2%; }
+}
 @media (max-width: 1160px) {
   .int { width: 92%; }
-  .topo .btn { margin-left: 0; }
-  .topo nav { font-size: .92rem; gap: 1.8vw; }
+  .topo nav { font-size: .9rem; gap: 1.2vw; }
   .chamada .rot { font-size: .9rem; gap: .65rem; }
   .chamada .rot::before { width: 24px; }
   .acoes { font-size: .91rem; }
@@ -159,6 +201,11 @@ footer :focus-visible { outline-color: white; }
   .fatos span { gap: .65rem; }
   .anatomia > div { display: block; }
   .anatomia dd { margin-top: .45em; }
+}
+@media (min-width: 961px) and (max-width: 1060px) {
+  .marca { font-size: 1.85rem; }
+  .topo .btn { padding-inline: .65rem; }
+  .topo .btn svg { width: 16px; }
 }
 @media (max-width: 960px) {
   :root { --topo: 0px; }
@@ -184,6 +231,16 @@ footer :focus-visible { outline-color: white; }
   .caixa .acoes { justify-content: start; }
   .estado > div { grid-template-columns: 24% 1fr; gap: .8rem 2%; }
   .estado p { grid-column: 2; }
+  .topo nav { flex-wrap: wrap; }
+  .fundador .int { display: flex; flex-direction: column; }
+  .fundador-acervo { display: contents; }
+  .fundador-acervo::before { content: none; }
+  .retrato { width: min(72vw, 366px); margin: 3.5rem auto 2.5rem; }
+  .retrato::before { background: var(--vinho); }
+  .fundador-valores { order: 1; margin-top: 2rem; padding: 1.5rem; max-width: none; background: var(--vinho); }
+  .fundador-numero:first-child { border: 0; padding-top: 0; }
+  .fundador-perfil { order: 2; }
+  .fundador .lead, .fundador h2 { max-width: none; }
 }
 @media (max-width: 610px) {
   .int { width: 89%; }
