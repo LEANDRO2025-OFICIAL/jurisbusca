@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="couro" x2=".85" y2="1">
+      <stop stop-color="#a54a53"/><stop offset=".15" stop-color="#7a2433"/>
+      <stop offset=".63" stop-color="#50121e"/><stop offset="1" stop-color="#842336"/>
+    </linearGradient>
+    <linearGradient id="papel" x2=".24" y2="1">
+      <stop stop-color="#fffef9"/><stop offset=".49" stop-color="#fffdf7"/><stop offset="1" stop-color="#f5efe3"/>
+    </linearGradient>
+    <linearGradient id="fita" x2="1" y2=".06">
+      <stop stop-color="#561323"/><stop offset=".24" stop-color="#8e3040"/>
+      <stop offset=".86" stop-color="#7a2433"/><stop offset="1" stop-color="#631324"/>
+    </linearGradient>
+    <linearGradient id="ouro">
+      <stop stop-color="#462709"/><stop offset=".1" stop-color="#c69950"/>
+      <stop offset=".24" stop-color="#fff3cc"/><stop offset=".33" stop-color="#ffdf91"/>
+      <stop offset=".6" stop-color="#9d6727"/><stop offset=".78" stop-color="#603916"/>
+      <stop offset=".93" stop-color="#ebbd65"/><stop offset="1" stop-color="#764624"/>
+    </linearGradient>
+    <linearGradient id="laca">
+      <stop stop-color="#090607"/><stop offset=".1" stop-color="#272224"/>
+      <stop offset=".2" stop-color="#53484a"/><stop offset=".26" stop-color="#827578"/>
+      <stop offset=".34" stop-color="#342d30"/><stop offset=".55" stop-color="#1c161a"/>
+      <stop offset=".8" stop-color="#070608"/><stop offset=".96" stop-color="#2d2729"/><stop offset="1" stop-color="#0c0909"/>
+    </linearGradient>
+    <filter id="grande" x="-40%" y="-40%" width="200%" height="210%">
+      <feDropShadow dx="12" dy="22" stdDeviation="22" flood-color="#40220c" flood-opacity=".24"/>
+      <feDropShadow dx="3" dy="6" stdDeviation="4" flood-color="#401f0b" flood-opacity=".23"/>
+    </filter>
+    <filter id="sombra" x="-30%" y="-50%" width="170%" height="240%">
+      <feDropShadow dx="5" dy="11" stdDeviation="9" flood-color="#37200e" flood-opacity=".22"/>
+      <feDropShadow dx="1" dy="2" stdDeviation="1.6" flood-color="#3a210a" flood-opacity=".21"/>
+    </filter>
+    <filter id="metal" x="-120%" width="400%" y="-20%" height="160%">
+      <feDropShadow dx="6" dy="9" stdDeviation="5" flood-color="#241208" flood-opacity=".36"/>
+      <feDropShadow dx="1" dy="2" stdDeviation="1.4" flood-color="#1d0b00" flood-opacity=".46"/>
+    </filter>
+    <filter id="grao">
+      <feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <pattern id="fibra" width="160" height="160" patternUnits="userSpaceOnUse">
+      <rect width="160" height="160" filter="url(#grao)" opacity=".15"/>
+    </pattern>
+    <g id="folha">
+      <rect width="428" height="544" rx="2" fill="url(#papel)" stroke="#d3cabb"/>
+      <rect width="428" height="544" fill="url(#fibra)"/>
+    </g>
+    <g id="tira">
+      <g filter="url(#sombra)">
+        <rect width="408" height="112" rx="2" fill="url(#papel)" stroke="#ddd4c6"/>
+        <rect width="408" height="112" fill="url(#fibra)"/>
+      </g>
+      <path d="M19 0h21v43l-10.5-8L19 43Z" fill="url(#fita)"/>
+      <path d="M21 0v38l8.5-6.2L38 38V0" fill="none" stroke="#f3bcc0" opacity=".35" stroke-width=".6"/>
+    </g>
+  </defs>
+  <g id="processo" transform="translate(86 65)">
+    <g transform="rotate(-10 214 272)">
+      <g filter="url(#grande)">
+        <rect x="-18" y="-12" width="466" height="588" rx="10" fill="#41131b"/>
+        <rect x="-19" y="-16" width="466" height="588" rx="10" fill="url(#couro)" stroke="#742032"/>
+        <rect x="-19" y="-16" width="466" height="588" rx="10" fill="url(#fibra)"/>
+        <rect x="-12" y="-9" width="452" height="574" rx="6" fill="none" stroke="#e5b382" stroke-dasharray="3 3" opacity=".65"/>
+        <path d="M1-14V571" stroke="#491525" stroke-width="3"/>
+      </g>
+      <use href="#folha" y="9"/>
+      <use href="#folha" y="5" transform="rotate(1.6 214 272)"/>
+      <use href="#folha" y="3" transform="rotate(-1.5 214 272)"/>
+    </g>
+    <g transform="rotate(-6 214 272)">
+      <use href="#folha" transform="translate(5 3)"/>
+      <use href="#folha"/>
+      <text x="30" y="44" fill="#302920" font-size="27" font-weight="600">Acórdão</text>
+      <text x="397" y="45" text-anchor="end" font-family="Plex, sans-serif" font-size="19" fill="#694e43">Exemplo fictício</text>
+      <path d="M30 65H391M30 68H391M36 508H391" stroke="#987d64" stroke-width=".8"/>
+      <path d="M29 98q-7-3-5 9l-2 48q-1 6 6 5M29 312q-7-3-6 4l-1 45q0 5 6 4" stroke="#983448" stroke-width="1.8" fill="none"/>
+      <path d="M35 109l110-1M36 333l154-2M36 411l101-1" stroke="#ecbb62" stroke-width="12" opacity=".55"/>
+      <g font-size="11" fill="#5f5148">
+        <text x="36" y="97">
+          <tspan font-weight="600">Ementa.</tspan> Direito civil. Reparação de danos.
+          <tspan x="36" dy="15">Dano moral. Análise das circunstâncias do caso.</tspan>
+          <tspan x="36" dy="15">O conjunto dos elementos apresentados</tspan>
+          <tspan x="36" dy="15">permite examinar a relação entre o fato e</tspan>
+          <tspan x="36" dy="15">o prejuízo alegado. Recurso provido.</tspan>
+        </text>
+        <text x="36" y="189">
+          <tspan font-weight="600">Relatório.</tspan> Trata-se de recurso interposto
+          <tspan x="36" dy="15">contra a decisão que rejeitou o pedido de</tspan>
+          <tspan x="36" dy="15">indenização. Nas razões do recurso, pede-se</tspan>
+          <tspan x="36" dy="15">o exame dos documentos juntados aos autos.</tspan>
+          <tspan x="36" dy="15">Em resposta, defende-se a manutenção da</tspan>
+          <tspan x="36" dy="15">decisão recorrida. É o relatório.</tspan>
+        </text>
+        <text x="36" y="306">
+          <tspan font-weight="600">Voto.</tspan> A questão em análise consiste em
+          <tspan x="36" dy="15">verificar se a prova dos autos demonstra</tspan>
+          <tspan x="36" dy="15">o dano e o nexo causal. Para tanto, devem</tspan>
+          <tspan x="36" dy="15">ser considerados os registros dos fatos e</tspan>
+          <tspan x="36" dy="15">a sequência dos acontecimentos descritos.</tspan>
+          <tspan x="36" dy="15">A leitura dos documentos em conjunto</tspan>
+          <tspan x="36" dy="15">confirma o prejuízo e sua origem. Por isso,</tspan>
+          <tspan x="36" dy="15">voto pelo provimento do recurso.</tspan>
+        </text>
+        <text x="36" y="451">
+          <tspan font-weight="600">Dispositivo.</tspan> Pelos fundamentos expostos,
+          <tspan x="36" dy="15">dá-se provimento ao recurso para acolher</tspan>
+          <tspan x="36" dy="15">o pedido de reparação, nos termos do voto.</tspan>
+        </text>
+      </g>
+      <g fill="none" stroke-linecap="round" transform="translate(178 -10) rotate(-7)">
+        <path id="clipe" d="M0 10Q0 0 11 0t11 10v47a8 8 0 0 1-16 0V18" stroke="#71502a" stroke-width="4"/>
+        <use href="#clipe" stroke="#c69d54" stroke-width="3"/>
+        <path d="M-1 10Q-1-1 11-1t10 11v47a8 8 0 0 1-16 0V18" stroke="#ffedb2" stroke-width="1.5"/>
+      </g>
+    </g>
+  </g>
+  <g id="ementa">
+    <use href="#tira"/>
+    <text x="56" y="36" font-size="27" font-weight="600" fill="#7a2433">Ementa</text>
+    <path d="M168 28H380" stroke="#cbbca7"/>
+    <path d="M184 55l134-2-3 20-134 2z" fill="#f6d899"/>
+    <text x="56" y="71">Direito civil. Dano moral.</text>
+    <text x="56" y="94">Pedido de reparação.</text>
+  </g>
+  <g id="relatorio">
+    <use href="#tira"/>
+    <text x="56" y="36" font-size="27" font-weight="600" fill="#7a2433">Relatório</text>
+    <path d="M191 28H380" stroke="#cbbca7"/>
+    <text x="56" y="69">O recurso questiona a decisão</text>
+    <text x="56" y="92">que negou a indenização.</text>
+  </g>
+  <g id="voto">
+    <use href="#tira"/>
+    <text x="56" y="36" font-size="27" font-weight="600" fill="#7a2433">Voto</text>
+    <path d="M129 28H380" stroke="#cbbca7"/>
+    <text x="56" y="69">A prova apresentada demonstra</text>
+    <text x="56" y="92">o dano e o nexo causal.</text>
+  </g>
+  <g id="dispositivo">
+    <use href="#tira"/>
+    <text x="56" y="36" font-size="27" font-weight="600" fill="#7a2433">Dispositivo</text>
+    <path d="M215 28H380" stroke="#cbbca7"/>
+    <text x="56" y="69">Dá-se provimento ao recurso</text>
+    <text x="56" y="92">para acolher o pedido.</text>
+  </g>
+  <!-- Caneta de tinta, vista superior. -->
+  <g id="caneta" filter="url(#metal)">
+    <path fill="url(#laca)" d="M-17 22Q-17 0 0 0T17 22V224L13 300H-13L-17 224Z"/>
+    <path fill="url(#ouro)" d="M-16 14H16V18H-16ZM-17 161H17V164H-17ZM-17 167H17V177H-17ZM-17 180H17V182H-17ZM-14 292H14V300H-14Z"/>
+    <path fill="url(#ouro)" stroke="#6d4618" stroke-width=".6" d="M-5 20H5L3 127Q0 137-3 127Z"/>
+    <path fill="url(#laca)" d="M-12 300H12Q8 326 13 338H-13Q-8 326-12 300"/>
+    <path fill="url(#ouro)" d="M-13 336H13V340H-13ZM-9 340H9L12 358Q4 371 1 391H-1Q-4 371-12 358Z"/>
+    <path fill="none" stroke="#5b350e" stroke-width=".9" d="M0 391V360M-8 346Q0 352 8 346M-8 350Q-9 357-4 363M8 350Q9 357 4 363"/>
+    <circle cy="358" r="2.2" fill="#301e0e"/>
+  </g>
+</svg>
