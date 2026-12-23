@@ -13,8 +13,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237a2433'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' font-weight='700' fill='white' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="site/fontes/serifa-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site/site.css">
+<link rel="stylesheet" href="site/menu.css">
 <script src="site/vendor/gsap.min.js" defer></script>
 <script src="site/vendor/ScrollTrigger.min.js" defer></script>
+<script src="site/menu.js" defer></script>
 <script src="site/movimento.js" defer></script>
 <link rel="stylesheet" href="site/abertura.css">
 <script src="site/cena3d.js" defer></script>
@@ -28,7 +30,8 @@
 <header class="topo" id="topo">
   <div class="int">
     <a class="marca" href="#conteudo">JurisBusca</a>
-    <nav aria-label="Principal">
+    <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" class="menu" aria-label="Principal">
       <a class="lk" href="#leitura">Leitura</a>
       <a class="lk" href="#roteiros">Roteiros</a>
       <a class="lk" href="#rodar">Como funciona</a>
