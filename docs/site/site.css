@@ -20,7 +20,7 @@
 body { background: var(--papel); color: var(--tinta); font: 400 1rem/1.55 var(--sans); }
 a { color: inherit; text-underline-offset: .3em; }
 :focus-visible { outline: 3px solid #12647b; outline-offset: 4px; }
-.pular { position: fixed; top: 10px; left: 10px; transform: translateY(-150%); z-index: 9; background: white; padding: 10px; }
+.pular { position: fixed; top: 10px; left: 10px; transform: translateY(-150%); z-index: 30; background: white; padding: 10px; }
 .pular:focus { transform: none; }
 img { display: block; width: 100%; height: auto; }
 .int { width: min(88%, 1320px); margin-inline: auto; }
