@@ -16,6 +16,11 @@
 <script src="site/vendor/gsap.min.js" defer></script>
 <script src="site/vendor/ScrollTrigger.min.js" defer></script>
 <script src="site/movimento.js" defer></script>
+<link rel="stylesheet" href="site/abertura.css">
+<script src="site/cena3d.js" defer></script>
+<script src="site/cena-tema.js" defer></script>
+<script src="site/abertura.js" defer></script>
+<script src="site/endereco.js" defer></script>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -36,55 +41,37 @@
 </header>
 
 <main id="conteudo">
-  <section class="hero">
-    <div class="cena">
-      <div class="abertura">
-        <div class="int composicao">
-          <div class="chamada">
-            <p class="rot">Pesquisa de jurisprudência para advocacia e procuradorias</p>
-            <h1>Jurisprudência que você consegue <em>conferir antes de citar.</em></h1>
-            <p class="lead">Pesquisa com o termo em destaque, acórdão separado em ementa, relatório, voto e dispositivo, e roteiros de análise que mandam a IA marcar como "a conferir" todo precedente que ela não puder provar.</p>
-            <div class="acoes">
-              <a class="btn btn-pri" href="mailto:lslicitacoes22@gmail.com?subject=JurisBusca">Quero acompanhar o lançamento</a>
-              <a class="btn btn-sec" href="#rodar">Ver como funciona</a>
-            </div>
-          </div>
-          <svg class="mesa" viewBox="0 0 720 688" aria-hidden="true" focusable="false" fill="#38302a" font-size="21.5">
-            <g class="volume" transform="translate(0 0) rotate(0 300 340)">
-              <use href="site/mesa.svg#processo"/>
-              <g class="guias" transform="translate(86 65) rotate(-6 214 272)" stroke="#7a2433" fill="none" stroke-width="1.5" stroke-linecap="round">
-                <path pathLength="1" d="M36 101q22-2 43-1"/>
-                <path pathLength="1" d="M36 193q30-2 51-1"/>
-                <path pathLength="1" d="M36 310q11-2 25-1"/>
-                <path pathLength="1" d="M36 455q20-2 60-1"/>
-              </g>
-            </g>
-            <g class="trecho" transform="translate(186 135) rotate(2.5 204 56)">
-              <use href="site/mesa.svg#ementa"/>
-            </g>
-            <g class="trecho" transform="translate(212 258) rotate(1.5 204 56)">
-              <use href="site/mesa.svg#relatorio"/>
-            </g>
-            <g class="trecho" transform="translate(191 383) rotate(-1 204 56)">
-              <use href="site/mesa.svg#voto"/>
-              <path stroke-dasharray="1 1" pathLength="1" d="M166 99q56-5 116-3l-6 1" fill="none" stroke="#8c2131" stroke-width="2"/>
-            </g>
-            <g class="trecho" transform="translate(156 508) rotate(-3 204 56)">
-              <use href="site/mesa.svg#dispositivo"/>
-            </g>
-            <g class="caneta" transform="translate(693 273) rotate(16)">
-              <use href="site/mesa.svg#caneta"/>
-            </g>
-          </svg>
-        </div>
-        <div class="int fatos">
+<section class="palco3d" aria-label="Apresentação">
+  <div class="palco3d-fixo">
+    <canvas class="palco3d-tela" aria-hidden="true"></canvas>
+    <div class="fala fala-abre">
+      <p class="cena-publico">Pesquisa de jurisprudência para advocacia e procuradorias</p>
+      <h1>Jurisprudência que você consegue conferir antes de citar.</h1>
+      <p>Pesquisa com o termo em destaque, acórdão separado em ementa, relatório, voto e dispositivo, e roteiros de análise que mandam a IA marcar como "a conferir" todo precedente que ela não puder provar.</p>
+      <div class="cena-acoes"><a href="mailto:lslicitacoes22@gmail.com?subject=JurisBusca">Quero acompanhar o lançamento</a><a href="#rodar">Ver como funciona</a></div>
+    </div>
+    <div class="fala">
+      <h2>Precedente inventado parece verdadeiro.</h2>
+      <p>Assistentes de IA produzem número de processo, relator e ementa plausíveis para julgados que não existem. O que não tem prova sai marcado: a conferir.</p>
+    </div>
+    <div class="fala">
+      <h2>O acórdão se abre em quatro partes.</h2>
+      <p>Ementa, relatório, voto e dispositivo separados, com o termo pesquisado em destaque. O que interessa aparece sem ler dezenas de páginas.</p>
+    </div>
+    <div class="fala">
+      <h2>A peça do cliente fica guardada.</h2>
+      <p>Os roteiros são montados no próprio servidor do JurisBusca. O texto só sai dali quando o usuário decide.</p>
+      <div class="cena-acoes"><a href="mailto:lslicitacoes22@gmail.com?subject=JurisBusca">Quero acompanhar o lançamento</a><a href="#seguranca">Ver o sigilo</a></div>
+    </div>
+  </div>
+</section>
+  <section class="hero sobe">
+    <div class="int fatos">
           <span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3.5 5v6c0 5 4.4 9.1 8.5 11 4.1-1.9 8.5-6 8.5-11V5zM8 12l3 3 5-6"/></svg>Texto analisado sem sair do servidor</span><span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Exportação em CSV e JSON</span><span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2h11l5 5v15H4zM14 2v6h6M8 12h8M8 16h6"/></svg>Leitura de acórdão em PDF</span>
         </div>
-      </div>
-    </div>
     <div class="int">
       <div class="palco">
-        <div class="janela">
+        <div class="janela assenta" data-rola>
           <div class="barra"><span>Pesquisa por “dano moral”</span><b class="selo">Base de demonstração fictícia</b></div>
           <img src="site/busca.webp" width="2000" height="1265" alt="Tela de pesquisa do JurisBusca com filtros de tribunal, área e modo, aviso de base de demonstração e resultados com o termo pesquisado em destaque">
         </div>
@@ -243,7 +230,8 @@
     <div class="int">
       <div class="fundador-titulo">
         <p class="rot" id="quem">Quem está por trás</p>
-        <h2>Feito por quem vive licitação <em>dos dois lados</em></h2>
+        <h2>Feito por quem já esteve <em>dos dois lados</em> da licitação</h2>
+        <p class="lead">No órgão que compra e na empresa que vende.</p>
       </div>
       <div class="fundador-acervo">
         <figure class="retrato">
@@ -268,7 +256,7 @@
           <div><dt>Ao lado das empresas</dt><dd>Montagem de propostas e documentos de habilitação, recursos e impugnações, e acompanhamento de contratos: aditivo, reajuste e reequilíbrio econômico-financeiro.</dd></div>
           <div><dt>Ensino</dt><dd>Palestrante e coordenador técnico do 1º Congresso de Inovação e Transparência, em 2025, com o tema estudo técnico preliminar e termo de referência.</dd></div>
           <div><dt>Formação</dt><dd>Graduação em Gestão Pública e Processos Gerenciais. Pós-graduação em Direito Público Licitatório (Faculdade Focus) e em Contabilidade, Auditoria e Gestão Tributária (Faculdade Estratego). Estágio em Aquisições, Licitações e Contratos e Formação de Pregoeiros e Operadores de Pregão. Mestrado em Gestão Pública e Liderança, com especialização em Ciências Políticas, e pós-graduação em Compliance, em andamento.</dd></div>
-          <div><dt>O que construiu</dt><dd>O <a href="https://leandro2025-oficial.github.io/LS-AGI-BRASIL/produtos/ls-licitante.html">LS Licitante</a>, em produção com acesso por convite; o <a href="https://leandro2025-oficial.github.io/LS-AGI-BRASIL/produtos/ciclogov.html">CicloGov</a>, pronto para piloto; e as ferramentas públicas <a href="https://leandro2025-oficial.github.io/LS-AGI-BRASIL/produtos/licitacao-14133.html">licitacao-14133</a> e <a href="https://leandro2025-oficial.github.io/LS-AGI-BRASIL/produtos/jurisbusca.html">JurisBusca</a>.</dd></div>
+          <div><dt>O que construiu</dt><dd>O <a href="https://leandro2025-oficial.github.io/LS-AGI-BRASIL/produtos/ls-licitante.html">LS Licitante</a>, em produção com acesso por convite; o <a href="https://leandro2025-oficial.github.io/LS-AGI-BRASIL/produtos/ciclogov.html">CicloGov</a>, pronto para piloto; e as ferramentas públicas <a href="https://leandro2025-oficial.github.io/LS-AGI-BRASIL/produtos/licitacao-14133.html">CicloGov Documentos</a> e <a href="https://leandro2025-oficial.github.io/LS-AGI-BRASIL/produtos/jurisbusca.html">JurisBusca</a>.</dd></div>
         </dl>
         <p class="links-fundador">
           <a href="https://leandro2025-oficial.github.io/Site-Empresas/" rel="noopener">Assessoria para empresas licitantes</a>
@@ -298,7 +286,7 @@
     <span>Contato: <a href="mailto:lslicitacoes22@gmail.com">lslicitacoes22@gmail.com</a></span>
     <nav class="familia" aria-label="Outros produtos da LS AGI Brasil">
       <a href="https://leandro2025-oficial.github.io/LS-AGI-BRASIL/produtos/jurisbusca.html">Página do produto</a>
-      <a href="https://leandro2025-oficial.github.io/licitacao-14133/">licitacao-14133</a>
+      <a href="https://leandro2025-oficial.github.io/licitacao-14133/">CicloGov Documentos</a>
       <a href="https://leandro2025-oficial.github.io/fiscalize/">CicloGov</a>
       <a href="https://leandro2025-oficial.github.io/ls-busca/">LS Licitante</a>
     </nav>

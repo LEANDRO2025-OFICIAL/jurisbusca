@@ -59,59 +59,14 @@
   if (!window.gsap || !window.ScrollTrigger || !Element.prototype.animate) return;
   gsap.registerPlugin(ScrollTrigger);
 
-  // As folhas da mesa usam atributos geométricos SVG.
-  const mesa = document.querySelector('.mesa');
-  const trechos = [...mesa.querySelectorAll('.trecho')];
-  let apresentou = false;
   const movimento = gsap.matchMedia();
   movimento.add({
     permitido: '(prefers-reduced-motion: no-preference)',
-    estreita: '(max-width: 960px)',
-    baixa: '(max-height: 639px)'
+    estreita: '(max-width: 960px)'
   }, ({ conditions }) => {
     if (!conditions.permitido) return;
     raiz.classList.add('mov');
-    const { estreita, baixa } = conditions;
-    const guias = mesa.querySelectorAll('.guias path');
-    const abertura = document.querySelector('.abertura');
-    const cena = document.querySelector('.cena');
-
-    // O primeiro gesto acontece dentro de cada folha. O grupo externo
-    // responde à rolagem mesmo se ela começar durante a abertura.
-    if (!apresentou && !estreita && scrollY === 0) {
-      apresentou = true;
-      trechos.forEach((folha, i) => {
-        const conteudo = folha.querySelector('use');
-        const deslocamento = [-86, -100, -60, -14][i];
-        gsap.fromTo(conteudo, {
-          attr: { transform: 'translate(' + deslocamento + ' ' + (110 - i * 63) + ') rotate(-5 204 56)' }
-        }, {
-          attr: { transform: 'translate(0 0) rotate(0 204 56)' },
-          ease: 'power3.out', duration: .78, delay: .075 * i
-        });
-      });
-      gsap.fromTo('.trecho path', { attr: { 'stroke-dashoffset': 1 } },
-        { attr: { 'stroke-dashoffset': 0 }, duration: .35, delay: .66 });
-    }
-
-    const sequencia = gsap.timeline({
-      defaults: { ease: 'power2.inOut', duration: 1 },
-      scrollTrigger: {
-        trigger: estreita ? mesa : cena,
-        start: estreita ? 'clamp(top 82%)' : 0,
-        end: estreita ? 'center 32%' : () => baixa ? abertura.offsetHeight * .52 : cena.offsetHeight - abertura.offsetHeight,
-        scrub: .28
-      }
-    });
-    sequencia.to('.volume', { attr: { transform: 'translate(-41 -5) rotate(6 300 340)' } }, 0);
-    sequencia.to('.caneta', { attr: { transform: 'translate(698 209) rotate(2)' } }, 0);
-    trechos.forEach((folha, i) => {
-      sequencia.to(folha, {
-        attr: { transform: 'translate(254 ' + (136 + 130 * i) + ') rotate(0 204 56)' }
-      }, i * .2);
-      sequencia.fromTo(guias[i], { attr: { 'stroke-dashoffset': 1 } }, { attr: { 'stroke-dashoffset': 0 }, duration: .55 }, .42 + i * .2);
-    });
-
+    const { estreita } = conditions;
     // O GSAP controla o relógio das animações nativas sem gerar estilos inline.
     const animacoes = [];
     function pausar(elemento, quadros) {
