@@ -208,11 +208,6 @@ html.mov .revelada:focus-within { animation: none; }
   .topo .btn svg { width: 16px; }
 }
 @media (max-width: 960px) {
-  :root { --topo: 0px; }
-  .topo { position: relative; }
-  .topo .int { display: block; padding-top: 1rem; }
-  .topo nav { justify-content: space-between; margin-top: .7rem; gap: 1vw; }
-  .topo .btn { position: absolute; top: .7rem; right: 4%; }
   .composicao { grid-template-columns: 1fr; }
   .chamada { display: contents; }
   .composicao { padding-block: 3.5rem; }
@@ -231,7 +226,6 @@ html.mov .revelada:focus-within { animation: none; }
   .caixa .acoes { justify-content: start; }
   .estado > div { grid-template-columns: 24% 1fr; gap: .8rem 2%; }
   .estado p { grid-column: 2; }
-  .topo nav { flex-wrap: wrap; }
   .fundador .int { display: flex; flex-direction: column; }
   .fundador-acervo { display: contents; }
   .fundador-acervo::before { content: none; }
@@ -245,8 +239,6 @@ html.mov .revelada:focus-within { animation: none; }
 @media (max-width: 610px) {
   .int { width: 89%; }
   .marca { font-size: 1.78rem; }
-  .topo .btn { min-height: 39px; padding: .4em .8em; right: 5.5%; font-size: .85rem; gap: .5em; }
-  .topo nav { max-width: 345px; margin-inline: auto; flex-wrap: wrap; font-size: .86rem; justify-content: center; column-gap: 1.5em; row-gap: 0; padding-bottom: .5rem; }
   .lk { padding-block: .45em; }
   .composicao { padding-block: 2.5rem 1.3rem; }
   .rot { margin-bottom: 1.05rem; }
@@ -276,7 +268,6 @@ html.mov .revelada:focus-within { animation: none; }
   .familia { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 }
 @media (max-width: 365px) {
-  .topo nav { column-gap: 1em; }
   .btn { font-size: .9rem; }
   .marca { font-size: 1.6rem; }
   .topo .btn svg { width: 16px; }
