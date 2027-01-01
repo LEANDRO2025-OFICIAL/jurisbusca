@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="couro" x2=".85" y2="1">
-      <stop stop-color="#a54a53"/><stop offset=".15" stop-color="#7a2433"/>
-      <stop offset=".63" stop-color="#50121e"/><stop offset="1" stop-color="#842336"/>
+      <stop stop-color="#7a2d39"/><stop offset=".15" stop-color="#5a1623"/>
+      <stop offset=".63" stop-color="#3b0b15"/><stop offset="1" stop-color="#611525"/>
     </linearGradient>
     <linearGradient id="papel" x2=".24" y2="1">
       <stop stop-color="#fffef9"/><stop offset=".49" stop-color="#fffdf7"/><stop offset="1" stop-color="#f5efe3"/>
     </linearGradient>
     <linearGradient id="fita" x2="1" y2=".06">
-      <stop stop-color="#561323"/><stop offset=".24" stop-color="#8e3040"/>
-      <stop offset=".86" stop-color="#7a2433"/><stop offset="1" stop-color="#631324"/>
+      <stop stop-color="#3f0c18"/><stop offset=".24" stop-color="#691d2c"/>
+      <stop offset=".86" stop-color="#5a1623"/><stop offset="1" stop-color="#490c19"/>
     </linearGradient>
     <linearGradient id="ouro">
       <stop stop-color="#462709"/><stop offset=".1" stop-color="#c69950"/>
@@ -58,11 +58,11 @@
   <g id="processo" transform="translate(86 65)">
     <g transform="rotate(-10 214 272)">
       <g filter="url(#grande)">
-        <rect x="-18" y="-12" width="466" height="588" rx="10" fill="#41131b"/>
-        <rect x="-19" y="-16" width="466" height="588" rx="10" fill="url(#couro)" stroke="#742032"/>
+        <rect x="-18" y="-12" width="466" height="588" rx="10" fill="#300c13"/>
+        <rect x="-19" y="-16" width="466" height="588" rx="10" fill="url(#couro)" stroke="#561422"/>
         <rect x="-19" y="-16" width="466" height="588" rx="10" fill="url(#fibra)"/>
         <rect x="-12" y="-9" width="452" height="574" rx="6" fill="none" stroke="#e5b382" stroke-dasharray="3 3" opacity=".65"/>
-        <path d="M1-14V571" stroke="#491525" stroke-width="3"/>
+        <path d="M1-14V571" stroke="#360d19" stroke-width="3"/>
       </g>
       <use href="#folha" y="9"/>
       <use href="#folha" y="5" transform="rotate(1.6 214 272)"/>
@@ -74,7 +74,7 @@
       <text x="30" y="44" fill="#302920" font-size="27" font-weight="600">Acórdão</text>
       <text x="397" y="45" text-anchor="end" font-family="Plex, sans-serif" font-size="19" fill="#694e43">Exemplo fictício</text>
       <path d="M30 65H391M30 68H391M36 508H391" stroke="#987d64" stroke-width=".8"/>
-      <path d="M29 98q-7-3-5 9l-2 48q-1 6 6 5M29 312q-7-3-6 4l-1 45q0 5 6 4" stroke="#983448" stroke-width="1.8" fill="none"/>
+      <path d="M29 98q-7-3-5 9l-2 48q-1 6 6 5M29 312q-7-3-6 4l-1 45q0 5 6 4" stroke="#702031" stroke-width="1.8" fill="none"/>
       <path d="M35 109l110-1M36 333l154-2M36 411l101-1" stroke="#ecbb62" stroke-width="12" opacity=".55"/>
       <g font-size="11" fill="#5f5148">
         <text x="36" y="97">
@@ -117,7 +117,7 @@
   </g>
   <g id="ementa">
     <use href="#tira"/>
-    <text x="56" y="36" font-size="27" font-weight="600" fill="#7a2433">Ementa</text>
+    <text x="56" y="36" font-size="27" font-weight="600" fill="#5a1623">Ementa</text>
     <path d="M168 28H380" stroke="#cbbca7"/>
     <path d="M184 55l134-2-3 20-134 2z" fill="#f6d899"/>
     <text x="56" y="71">Direito civil. Dano moral.</text>
@@ -125,21 +125,21 @@
   </g>
   <g id="relatorio">
     <use href="#tira"/>
-    <text x="56" y="36" font-size="27" font-weight="600" fill="#7a2433">Relatório</text>
+    <text x="56" y="36" font-size="27" font-weight="600" fill="#5a1623">Relatório</text>
     <path d="M191 28H380" stroke="#cbbca7"/>
     <text x="56" y="69">O recurso questiona a decisão</text>
     <text x="56" y="92">que negou a indenização.</text>
   </g>
   <g id="voto">
     <use href="#tira"/>
-    <text x="56" y="36" font-size="27" font-weight="600" fill="#7a2433">Voto</text>
+    <text x="56" y="36" font-size="27" font-weight="600" fill="#5a1623">Voto</text>
     <path d="M129 28H380" stroke="#cbbca7"/>
     <text x="56" y="69">A prova apresentada demonstra</text>
     <text x="56" y="92">o dano e o nexo causal.</text>
   </g>
   <g id="dispositivo">
     <use href="#tira"/>
-    <text x="56" y="36" font-size="27" font-weight="600" fill="#7a2433">Dispositivo</text>
+    <text x="56" y="36" font-size="27" font-weight="600" fill="#5a1623">Dispositivo</text>
     <path d="M215 28H380" stroke="#cbbca7"/>
     <text x="56" y="69">Dá-se provimento ao recurso</text>
     <text x="56" y="92">para acolher o pedido.</text>
